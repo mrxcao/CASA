@@ -21,7 +21,6 @@
     <tr>
       <th>Nome</th>
       <th>Atende na casa</th>
-      <th>Situação</th>
       <th></th>
     </tr>
   </thead>
@@ -32,7 +31,6 @@
           <a [routerLink]="['/tipos-prestador', t._id]">{{ t.nome }}</a>
         </td>
         <td>{{ t.atendeNaCasa ? 'Sim' : 'Não' }}</td>
-        <td>{{ t.ativo ? 'Ativo' : 'Desativado' }}</td>
         <td class="acoes">
           @if (t.ativo) {
             <button type="button" (click)="desativar(t)">Desativar</button>
@@ -42,7 +40,7 @@
     } @empty {
       @if (!carregando()) {
         <tr>
-          <td colspan="4" class="vazio">Nenhum tipo encontrado.</td>
+          <td colspan="3" class="vazio">Nenhum tipo encontrado.</td>
         </tr>
       }
     }

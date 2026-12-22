@@ -22,7 +22,6 @@
       <th>Nome</th>
       <th>Tipos</th>
       <th>Nota</th>
-      <th>Situação</th>
       <th></th>
     </tr>
   </thead>
@@ -34,7 +33,6 @@
         </td>
         <td>{{ nomesDosTipos(p) }}</td>
         <td>{{ p.nota ?? '—' }}</td>
-        <td>{{ p.ativo ? 'Ativo' : 'Desativado' }}</td>
         <td class="acoes">
           @if (p.ativo) {
             <button type="button" (click)="desativar(p)">Desativar</button>
@@ -44,7 +42,7 @@
     } @empty {
       @if (!carregando()) {
         <tr>
-          <td colspan="5" class="vazio">Nenhum prestador encontrado.</td>
+          <td colspan="4" class="vazio">Nenhum prestador encontrado.</td>
         </tr>
       }
     }
