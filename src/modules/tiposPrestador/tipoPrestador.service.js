@@ -20,7 +20,8 @@ export async function buscar(id) {
 }
 
 export async function criar(dados) {
-  const tipo = await TipoPrestador.create(dados);
+  const tipo = new TipoPrestador(dados);
+  await tipo.save();
   return tipo.toObject();
 }
 

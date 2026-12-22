@@ -21,7 +21,8 @@ export async function buscar(id) {
 }
 
 export async function criar(dados) {
-  const loja = await Loja.create(dados);
+  const loja = aplicarAlteracoes(new Loja(), dados);
+  await loja.save();
   return loja.toObject();
 }
 

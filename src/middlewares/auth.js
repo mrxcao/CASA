@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { AppError } from '../shared/errors.js';
@@ -39,7 +40,7 @@ export async function authMiddleware(req, _res, next) {
   Token.updateOne(
     {
       jti: registro.jti,
-      $or: [{ ultimoUsoEm: null }, { ultimoUsoEm: { $lt: limite } }],
+      $or: [{ ultimoUsoEm: null }, { ultimoUsoEm: mongoose.trusted({ $lt: limite }) }],
     },
     { ultimoUsoEm: new Date() },
   ).catch((err) => logger.warn({ motivo: err.message }, 'falha ao atualizar uso do token'));
