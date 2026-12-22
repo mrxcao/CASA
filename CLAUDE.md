@@ -85,7 +85,94 @@ modules/produtos/
 - `async/await` sempre; erros sobem para o `errorHandler` (Express 5 já repassa rejeições).
 - Controllers finos; regra no service; nada de query Mongoose no controller.
 - Toda entrada passa por zod (`body`, `params`, `query`). Campos desconhecidos são rejeitados (`.strict()`).
-- Nunca usar `req.body` direto em `find`/`update` (evita injeção de operadores `$`). Ativar `mongoose.set('sanitizeFilter', true)`.
+- Nunca usar `req.body` direto em `find`/`update` (evita injeção de operadores `# CLAUDE.md — casa-api
+
+Guia para o Claude (e para quem mais mexer neste repositório). Leia antes de escrever código.
+
+## Objetivo
+
+API REST para registrar e acompanhar o que envolve a casa:
+
+- **Prestadores de serviço**, inclusive quem não visita a casa (médicos, dentistas, contadores). Por isso guardamos telefone, endereço, registro profissional etc.
+- **Produtos adquiridos** (geladeira, fogão, inversor solar…), com loja, garantia, nota fiscal e manuais. Mauais podem ser PDFs, link de videos,videos, imagens ou texto. Um produto pode ter N manuais
+- **Empresas** e **lojas** ligadas a prestadores e produtos.
+- **Calendário** de visitas de prestadores e de compras.
+
+Uso pessoal/familiar, poucos usuários. Prioridade: dados corretos, código simples e seguro.
+
+## Stack
+
+| Item      | Escolha                                                                 |
+| --------- | ----------------------------------------------------------------------- |
+| Runtime   | Node.js 22 LTS, ESM (`"type": "module"`)                                |
+| HTTP      | Express 5                                                               |
+| Banco     | MongoDB, banco `CASA`, via Mongoose 8                                   |
+| Validação | zod (entrada da API) + validação do schema Mongoose (garantia no banco) |
+| Auth      | JWT Bearer (`jsonwebtoken`), senhas com `argon2`                        |
+| Upload    | `multer` (disco) + `file-type` (confere o tipo real pelo conteúdo)      |
+| Segurança | `helmet`, `cors` (lista de origens), `express-rate-limit`               |
+| Log       | `pino` + `pino-http` (nunca logar token, senha ou corpo de upload)      |
+| Testes    | `vitest` + `supertest` + `mongodb-memory-server`                        |
+| Qualidade | ESLint (flat config) + Prettier                                         |
+| Produção  | PM2 na VPS (Ubuntu 24.04). Docker fica para depois (TBD)                |
+
+Configuração lida com `node --env-file=.env` (sem `dotenv`).
+
+## Estrutura de pastas
+
+```
+casa-api/
+├─ src/
+│  ├─ app.js              # monta o Express (sem listen), usado pelos testes
+│  ├─ server.js           # conecta no Mongo e faz listen
+│  ├─ config/env.js       # lê e valida process.env com zod; falha no boot se faltar algo
+│  ├─ db/mongoose.js      # conexão, dbName CASA
+│  ├─ middlewares/        # auth, errorHandler, validate, upload, notFound
+│  ├─ modules/
+│  │  ├─ auth/            # login, logout, middleware de verificação
+│  │  ├─ tokens/          # emitir, listar e revogar tokens de aplicações
+│  │  ├─ usuarios/
+│  │  ├─ tiposPrestador/
+│  │  ├─ prestadores/
+│  │  ├─ empresas/
+│  │  ├─ lojas/
+│  │  ├─ produtos/
+│  │  ├─ manuais/
+│  │  ├─ calendario/
+│  │  └─ arquivos/        # download autenticado de arquivos
+│  ├─ shared/
+│  │  ├─ schemas/         # sub-schemas: endereco, contato, arquivo
+│  │  ├─ storage/         # driver de armazenamento (local hoje, S3 depois)
+│  │  └─ errors.js        # AppError e códigos
+│  └─ utils/
+├─ scripts/
+│  └─ criar-usuario.js    # cria o primeiro usuário (não existe cadastro público)
+├─ tests/
+├─ uploads/               # só em dev; em produção UPLOAD_DIR fica fora do repo
+├─ .env.example
+├─ ecosystem.config.cjs   # PM2
+└─ package.json
+```
+
+Cada módulo segue o mesmo padrão:
+
+```
+modules/produtos/
+├─ produto.model.js       # schema Mongoose
+├─ produto.schemas.js     # schemas zod (create, update, query)
+├─ produto.service.js     # regra de negócio, acesso ao banco
+├─ produto.controller.js  # req/res, sem regra de negócio
+└─ produto.routes.js
+```
+
+## Convenções
+
+- Código em inglês técnico quando é infraestrutura (`authMiddleware`, `errorHandler`); nomes de domínio em português (`prestador`, `produto`, `garantiaAte`), iguais aos campos do banco.
+- Collections no plural, camelCase: `prestadores`, `tiposPrestador`, `empresas`, `lojas`, `produtos`, `manuais`, `calendario`, `usuarios`, `tokens`. Models no singular (`Prestador`).
+- `async/await` sempre; erros sobem para o `errorHandler` (Express 5 já repassa rejeições).
+- Controllers finos; regra no service; nada de query Mongoose no controller.
+- Toda entrada passa por zod (`body`, `params`, `query`). Campos desconhecidos são rejeitados (`.strict()`).
+- Nunca usar `req.body` direto em `find`/`update` (evita injeção de operadores `$`). Ativar `mongoose.set('sanitizeFilter', true)`. Com isso ativo, operadores escritos pelo próprio código (`$gte`, `$in`, `$lt`) precisam ir dentro de `mongoose.trusted({ ... })`, senão viram `$eq` e quebram o cast.
 - Datas sempre em UTC no banco, ISO 8601 na API. O cliente converte para `America/Sao_Paulo`.
 - Dinheiro em centavos, inteiro (`valorCentavos`).
 - Todos os schemas com `timestamps: true`.
