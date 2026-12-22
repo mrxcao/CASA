@@ -16,7 +16,9 @@
     "user:create": "node --env-file=.env scripts/criar-usuario.js",
     "check": "node --env-file=.env scripts/checar-api.js",
     "exemplos": "node --env-file=.env scripts/exemplos.js",
-    "exemplos:limpar": "node --env-file=.env scripts/exemplos.js --limpar"
+    "exemplos:limpar": "node --env-file=.env scripts/exemplos.js --limpar",
+    "front:dev": "npm --prefix Front run start",
+    "front:build": "npm --prefix Front run build"
   },
   "dependencies": {
     "argon2": "^0.45.3",
