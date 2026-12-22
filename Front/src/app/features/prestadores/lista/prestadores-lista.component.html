@@ -1,0 +1,66 @@
+<div class="cabecalho">
+  <h1>Prestadores</h1>
+  <a class="botao primario" routerLink="/prestadores/novo">Novo prestador</a>
+</div>
+
+<form class="filtros" (ngSubmit)="buscar()">
+  <input type="search" name="q" [(ngModel)]="q" placeholder="Buscar pelo nome" />
+  <button type="submit">Buscar</button>
+  <label class="check">
+    <input type="checkbox" [checked]="mostrarInativos" (change)="alternarInativos()" />
+    Mostrar desativados
+  </label>
+</form>
+
+@if (erro()) {
+  <p class="erro">{{ erro() }}</p>
+}
+
+<table>
+  <thead>
+    <tr>
+      <th>Nome</th>
+      <th>Tipos</th>
+      <th>Nota</th>
+      <th>Situação</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (p of itens(); track p._id) {
+      <tr [class.inativo]="!p.ativo">
+        <td>
+          <a [routerLink]="['/prestadores', p._id]">{{ p.nome }}</a>
+        </td>
+        <td>{{ nomesDosTipos(p) }}</td>
+        <td>{{ p.nota ?? '—' }}</td>
+        <td>{{ p.ativo ? 'Ativo' : 'Desativado' }}</td>
+        <td class="acoes">
+          @if (p.ativo) {
+            <button type="button" (click)="desativar(p)">Desativar</button>
+          }
+        </td>
+      </tr>
+    } @empty {
+      @if (!carregando()) {
+        <tr>
+          <td colspan="5" class="vazio">Nenhum prestador encontrado.</td>
+        </tr>
+      }
+    }
+  </tbody>
+</table>
+
+<footer class="paginacao">
+  <button type="button" (click)="irParaPagina(page() - 1)" [disabled]="page() <= 1 || carregando()">
+    Anterior
+  </button>
+  <span>Página {{ page() }} de {{ paginas() }} ({{ total() }} no total)</span>
+  <button
+    type="button"
+    (click)="irParaPagina(page() + 1)"
+    [disabled]="page() >= paginas() || carregando()"
+  >
+    Próxima
+  </button>
+</footer>

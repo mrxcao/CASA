@@ -4,6 +4,8 @@ import { LoginComponent } from './features/login/login.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { EmBreveComponent } from './features/em-breve/em-breve.component';
 import { ShellComponent } from './layout/shell.component';
+import { PrestadoresListaComponent } from './features/prestadores/lista/prestadores-lista.component';
+import { PrestadorFormComponent } from './features/prestadores/form/prestador-form.component';
 
 // Tudo depois do login fica dentro do layout com menu. Sem token, vai para /login.
 export const routes: Routes = [
@@ -14,7 +16,9 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', component: DashboardComponent },
-      { path: 'prestadores', component: EmBreveComponent, data: { titulo: 'Prestadores' } },
+      { path: 'prestadores', component: PrestadoresListaComponent },
+      { path: 'prestadores/novo', component: PrestadorFormComponent },
+      { path: 'prestadores/:id', component: PrestadorFormComponent },
       {
         path: 'tipos-prestador',
         component: EmBreveComponent,

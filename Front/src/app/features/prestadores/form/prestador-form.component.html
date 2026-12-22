@@ -1,0 +1,152 @@
+<div class="cabecalho">
+  <h1>{{ editando ? 'Editar prestador' : 'Novo prestador' }}</h1>
+  <a routerLink="/prestadores">Voltar para a lista</a>
+</div>
+
+@if (carregando()) {
+  <p class="vazio">Carregando...</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <section class="bloco">
+      <h2>Identificação</h2>
+      <label class="campo largo">
+        Nome *
+        <input formControlName="nome" />
+      </label>
+
+      <fieldset class="campo largo">
+        <legend>Tipos de serviço *</legend>
+        <div class="checks">
+          @for (t of tipos(); track t._id) {
+            <label class="check">
+              <input type="checkbox" [checked]="marcado(t._id)" (change)="alternarTipo(t._id)" />
+              {{ t.nome }}
+            </label>
+          } @empty {
+            <span class="vazio">Cadastre um tipo de prestador antes.</span>
+          }
+        </div>
+      </fieldset>
+
+      <label class="campo">
+        Empresa
+        <select formControlName="empresa">
+          <option value="">Nenhuma</option>
+          @for (e of empresas(); track e._id) {
+            <option [value]="e._id">{{ e.nome }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="campo">
+        Nota (1 a 5)
+        <select formControlName="nota">
+          <option value="">Sem nota</option>
+          @for (n of [1, 2, 3, 4, 5]; track n) {
+            <option [value]="n">{{ n }}</option>
+          }
+        </select>
+      </label>
+    </section>
+
+    <section class="bloco">
+      <h2>Registro profissional</h2>
+      <p class="ajuda">Ex.: CRO, CRM, CREA. Opcional.</p>
+      <label class="campo">
+        Conselho
+        <input formControlName="conselho" placeholder="CRO" />
+      </label>
+      <label class="campo">
+        Número
+        <input formControlName="numeroRegistro" />
+      </label>
+      <label class="campo">
+        UF
+        <input formControlName="ufRegistro" maxlength="2" />
+      </label>
+    </section>
+
+    <section class="bloco">
+      <h2>Contato</h2>
+      <div class="telefones">
+        @for (t of telefones.controls; track $index; let i = $index) {
+          <div class="telefone" [formGroup]="t">
+            <select formControlName="tipo">
+              <option value="celular">Celular</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="fixo">Fixo</option>
+              <option value="comercial">Comercial</option>
+            </select>
+            <input formControlName="numero" placeholder="+5519999999999" />
+            <button type="button" (click)="removerTelefone(i)">Remover</button>
+          </div>
+        }
+      </div>
+      <button type="button" (click)="adicionarTelefone()">Adicionar telefone</button>
+
+      <label class="campo">
+        E-mail
+        <input type="email" formControlName="email" />
+      </label>
+      <label class="campo">
+        Site
+        <input formControlName="site" placeholder="https://..." />
+      </label>
+      <label class="campo">
+        Instagram
+        <input formControlName="instagram" placeholder="@usuario" />
+      </label>
+    </section>
+
+    <section class="bloco">
+      <h2>Endereço</h2>
+      <label class="campo">
+        CEP
+        <input formControlName="cep" placeholder="13000000" maxlength="9" />
+      </label>
+      <label class="campo largo">
+        Logradouro
+        <input formControlName="logradouro" />
+      </label>
+      <label class="campo">
+        Número
+        <input formControlName="numero" />
+      </label>
+      <label class="campo">
+        Complemento
+        <input formControlName="complemento" />
+      </label>
+      <label class="campo">
+        Bairro
+        <input formControlName="bairro" />
+      </label>
+      <label class="campo">
+        Cidade
+        <input formControlName="cidade" />
+      </label>
+      <label class="campo">
+        UF
+        <input formControlName="uf" maxlength="2" />
+      </label>
+    </section>
+
+    <section class="bloco">
+      <h2>Observações</h2>
+      <textarea formControlName="observacoes" rows="4"></textarea>
+    </section>
+
+    @if (erro()) {
+      <p class="erro">{{ erro() }}</p>
+    }
+    @for (e of errosDeCampo(); track e.campo) {
+      <p class="erro">{{ e.campo }}: {{ e.mensagem }}</p>
+    }
+
+    <footer class="acoes">
+      <a routerLink="/prestadores">Cancelar</a>
+      <button type="submit" class="primario" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </footer>
+  </form>
+}
