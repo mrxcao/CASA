@@ -1,0 +1,26 @@
+<main class="login">
+  <form [formGroup]="form" (ngSubmit)="entrar()">
+    <h1>Casa</h1>
+
+    <label>
+      E-mail
+      <input type="email" formControlName="email" autocomplete="username" />
+    </label>
+    @if (form.controls.email.touched && form.controls.email.invalid) {
+      <p class="campo-erro">Informe um e-mail válido.</p>
+    }
+
+    <label>
+      Senha
+      <input type="password" formControlName="senha" autocomplete="current-password" />
+    </label>
+
+    @if (erro()) {
+      <p class="erro">{{ erro() }}</p>
+    }
+
+    <button type="submit" [disabled]="enviando()">
+      {{ enviando() ? 'Entrando...' : 'Entrar' }}
+    </button>
+  </form>
+</main>
