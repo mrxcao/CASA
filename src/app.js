@@ -11,6 +11,9 @@ import { authMiddleware, exigirPapel } from './middlewares/auth.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import tokenRoutes from './modules/tokens/token.routes.js';
 import usuarioRoutes from './modules/usuarios/usuario.routes.js';
+import tipoPrestadorRoutes from './modules/tiposPrestador/tipoPrestador.routes.js';
+import empresaRoutes from './modules/empresas/empresa.routes.js';
+import lojaRoutes from './modules/lojas/loja.routes.js';
 
 // Monta o Express sem chamar listen(). Os testes importam este arquivo.
 export const app = express();
@@ -40,6 +43,9 @@ app.get('/health/banco', async (req, res) => {
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/tokens', authMiddleware, exigirPapel('admin'), tokenRoutes);
 app.use('/api/v1/usuarios', authMiddleware, exigirPapel('admin'), usuarioRoutes);
+app.use('/api/v1/tipos-prestador', authMiddleware, tipoPrestadorRoutes);
+app.use('/api/v1/empresas', authMiddleware, empresaRoutes);
+app.use('/api/v1/lojas', authMiddleware, lojaRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

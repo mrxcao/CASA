@@ -7,6 +7,8 @@ let servidor;
 export async function iniciarBancoTeste() {
   servidor = await MongoMemoryServer.create();
   await mongoose.connect(servidor.getUri(), { dbName: 'CASA_TESTE' });
+  // Garante que os índices (inclusive os únicos parciais) existam antes dos testes.
+  await Promise.all(mongoose.modelNames().map((nome) => mongoose.model(nome).init()));
 }
 
 export async function pararBanco() {

@@ -20,6 +20,12 @@ export function errorHandler(err, req, res, _next) {
     return responder(res, 400, 'VALIDATION_ERROR', 'Dados inválidos', detalhes);
   }
 
+  // Regras do schema Mongoose (ex.: endereço obrigatório em loja física).
+  if (err.name === 'ValidationError') {
+    const detalhes = Object.values(err.errors).map((e) => ({ campo: e.path, mensagem: e.message }));
+    return responder(res, 400, 'VALIDATION_ERROR', 'Dados inválidos', detalhes);
+  }
+
   if (err.type === 'entity.parse.failed') {
     return responder(res, 400, 'JSON_INVALIDO', 'Corpo JSON inválido');
   }
