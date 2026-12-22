@@ -72,19 +72,13 @@ O script pede nome, e-mail, senha (mínimo 8 caracteres) e papel (`admin` ou `me
 
 ## Rodar
 
-Desenvolvimento, com recarga automática:
+Desenvolvimento, com recarga automática (nodemon):
 
 ```
 npm run dev
 ```
 
-Produção, direto:
-
-```
-npm start
-```
-
-Produção na VPS, com PM2:
+Produção, só via PM2 na VPS:
 
 ```
 pm2 start ecosystem.config.cjs

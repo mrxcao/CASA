@@ -329,8 +329,8 @@ Filtro de período: `GET /api/v1/calendario?de=2026-12-01&ate=2026-12-31`.
 Planejados:
 
 ```
-npm run dev          # node --watch --env-file=.env src/server.js
-npm start            # node --env-file=.env src/server.js
+npm run dev          # nodemon (ver nodemon.json)
+
 npm test             # vitest run
 npm run test:watch   # vitest
 npm run lint         # eslint .
