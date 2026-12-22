@@ -213,13 +213,15 @@ Pessoa jurídica: empresa de um prestador, fabricante ou assistência técnica.
 | ----------- | ------------------------------------------------- | --------------------------------------------------- |
 | nome        | String                                            | obrigatório                                         |
 | razaoSocial | String                                            |                                                     |
-| cnpj        | String                                            | 14 dígitos, único quando presente (índice `sparse`) |
+| cnpj        | String                                            | 14 dígitos, opcional, único quando presente (índice único parcial, ver nota) |
 | papeis      | [`'prestadora' \| 'fabricante' \| 'assistencia'`] |                                                     |
 | contato     | contato                                           |                                                     |
 | endereco    | endereco                                          |                                                     |
 | observacoes | String                                            |                                                     |
 | imagens     | [arquivo]                                         | logo, fachada                                       |
 | ativo       | Boolean                                           |                                                     |
+
+> **CNPJ opcional:** o índice é `unique` com `partialFilterExpression: { cnpj: { $type: "string" } }`, não `sparse`. Nunca gravar `cnpj: null`: remover o campo (`$unset`). Assim várias empresas ou lojas podem ficar sem CNPJ.
 
 ### `prestadores`
 
@@ -244,7 +246,7 @@ Pessoa jurídica: empresa de um prestador, fabricante ou assistência técnica.
 | ----------- | --------- | ---------------------- |
 | nome        | String    | obrigatório            |
 | online      | Boolean   | loja virtual ou física |
-| cnpj        | String    | opcional, `sparse`     |
+| cnpj        | String    | opcional, único quando presente (índice único parcial, ver nota) |
 | contato     | contato   |                        |
 | endereco    | endereco  | opcional se `online`   |
 | observacoes | String    |                        |
@@ -277,14 +279,24 @@ Bem adquirido para a casa: eletrodoméstico, equipamento, móvel.
 
 ### `manuais`
 
-| Campo   | Tipo                                     | Obs.                                                             |
-| ------- | ---------------------------------------- | ---------------------------------------------------------------- |
-| produto | ObjectId → produtos                      | obrigatório                                                      |
-| titulo  | String                                   | obrigatório                                                      |
-| tipo    | `'pdf' \| 'video' \| 'imagem' \| 'link'` |                                                                  |
-| arquivo | arquivo                                  | obrigatório se tipo ≠ `link`                                     |
-| url     | String                                   | obrigatório se tipo = `link` (ex.: vídeo no YouTube), só `https` |
-| imagens | [arquivo]                                | capa, prints                                                     |
+| Campo    | Tipo                                  | Obs.                                                                 |
+| -------- | ------------------------------------- | -------------------------------------------------------------------- |
+| produto  | ObjectId → produtos                   | obrigatório                                                          |
+| titulo   | String                                | obrigatório                                                          |
+| conteudo | [itemManual]                          | obrigatório, 1 ou mais. Um único campo aceita todos os tipos abaixo  |
+| imagens  | [arquivo]                             | capa, prints                                                         |
+
+Cada `itemManual` tem `tipo` e o campo que o tipo exige:
+
+| tipo     | Exige                                        | Obs.                                  |
+| -------- | -------------------------------------------- | ------------------------------------- |
+| `texto`  | `texto` (String)                           | instruções digitadas, sem arquivo     |
+| `pdf`    | `arquivo`                                  | conferido pelo conteúdo (file-type)   |
+| `imagem` | `arquivo`                                  | jpeg, png, webp, heic                 |
+| `video`  | `arquivo`                                  | mp4 ou webm, limite `UPLOAD_VIDEO_MAX_MB` |
+| `link`   | `url` (só `https`)                     | ex.: vídeo no YouTube                 |
+
+Validação: o schema Mongoose confere que o campo exigido pelo `tipo` existe. Um item pode ter só o que o tipo pede.
 
 Índice: `{ produto: 1 }`.
 
