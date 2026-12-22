@@ -4,6 +4,8 @@ import { z } from 'zod';
 const esquema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
+  // 127.0.0.1: só o proxy da VPS alcança a API. Mude só se precisar de acesso direto.
+  HOST: z.string().min(1).default('127.0.0.1'),
   MONGODB_URI: z.string().min(1, 'MONGODB_URI é obrigatória'),
   MONGODB_DB: z.string().min(1).default('CASA'),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET precisa ter pelo menos 32 caracteres'),

@@ -7,8 +7,8 @@ async function iniciar() {
   await conectarBanco();
   logger.info({ banco: env.MONGODB_DB }, 'banco conectado');
 
-  const servidor = app.listen(env.PORT, () => {
-    logger.info({ porta: env.PORT }, 'API no ar');
+  const servidor = app.listen(env.PORT, env.HOST, () => {
+    logger.info({ host: env.HOST, porta: env.PORT }, 'API no ar');
   });
 
   const desligar = (sinal) => {
