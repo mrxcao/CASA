@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { imagensField } from '../../shared/schemas/arquivo.js';
 import { contatoSchema } from '../../shared/schemas/contato.js';
 import { enderecoSchema } from '../../shared/schemas/endereco.js';
 
@@ -13,6 +14,7 @@ const empresaSchema = new mongoose.Schema(
     contato: contatoSchema,
     endereco: enderecoSchema,
     observacoes: { type: String, trim: true },
+    imagens: imagensField(),
     ativo: { type: Boolean, default: true },
   },
   { timestamps: true, collection: 'empresas' },

@@ -17,6 +17,8 @@ import lojaRoutes from './modules/lojas/loja.routes.js';
 import prestadorRoutes from './modules/prestadores/prestador.routes.js';
 import produtoRoutes from './modules/produtos/produto.routes.js';
 import calendarioRoutes from './modules/calendario/calendario.routes.js';
+import manualRoutes from './modules/manuais/manual.routes.js';
+import arquivoRoutes from './modules/arquivos/arquivo.routes.js';
 
 // Monta o Express sem chamar listen(). Os testes importam este arquivo.
 export const app = express();
@@ -52,6 +54,8 @@ app.use('/api/v1/lojas', authMiddleware, lojaRoutes);
 app.use('/api/v1/prestadores', authMiddleware, prestadorRoutes);
 app.use('/api/v1/produtos', authMiddleware, produtoRoutes);
 app.use('/api/v1/calendario', authMiddleware, calendarioRoutes);
+app.use('/api/v1/manuais', authMiddleware, manualRoutes);
+app.use('/api/v1/arquivos', authMiddleware, arquivoRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

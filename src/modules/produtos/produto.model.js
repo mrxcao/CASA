@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { arquivoSchema, imagensField } from '../../shared/schemas/arquivo.js';
 
 const produtoSchema = new mongoose.Schema(
   {
@@ -18,6 +19,8 @@ const produtoSchema = new mongoose.Schema(
     garantiaAte: { type: Date },
     comodo: { type: String, trim: true },
     observacoes: { type: String, trim: true },
+    imagens: imagensField(),
+    notaFiscal: arquivoSchema,
     ativo: { type: Boolean, default: true },
   },
   { timestamps: true, collection: 'produtos' },

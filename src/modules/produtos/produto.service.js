@@ -6,6 +6,8 @@ import { Loja } from '../lojas/loja.model.js';
 import { aplicarAlteracoes } from '../../utils/atualizacao.js';
 import { listarPaginado, listaSchema, regexSegura } from '../../utils/listagem.js';
 import { Produto } from './produto.model.js';
+import { anexarArquivo } from '../arquivos/arquivo.service.js';
+import { storage } from '../../shared/storage/index.js';
 
 const DIAS_PADRAO_GARANTIA = 30;
 
@@ -61,4 +63,31 @@ export async function garantiasVencendo({ ate, limit }) {
     .sort({ garantiaAte: 1 })
     .limit(limit)
     .lean();
+}
+
+// Nota fiscal: um arquivo só (pdf ou imagem). Uma nova substitui a anterior.
+export async function anexarNotaFiscal(id, temporario) {
+  const anterior = (await Produto.findById(id).lean())?.notaFiscal?.chave;
+  const meta = await anexarArquivo({
+    Model: Produto,
+    id,
+    temporario,
+    grupos: ['imagem', 'pdf'],
+    aplicar(doc, arquivo) {
+      doc.notaFiscal = arquivo;
+    },
+  });
+  if (anterior) await storage.remover(anterior);
+  return meta;
+}
+
+export async function removerNotaFiscal(id) {
+  const produto = await Produto.findById(id);
+  if (!produto) throw naoEncontrado();
+  const chave = produto.notaFiscal?.chave;
+  if (!chave) throw new AppError(404, 'NOT_FOUND', 'Produto sem nota fiscal');
+
+  produto.set('notaFiscal', undefined);
+  await produto.save();
+  await storage.remover(chave);
 }
