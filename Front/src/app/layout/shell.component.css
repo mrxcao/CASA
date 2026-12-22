@@ -1,0 +1,70 @@
+.casca {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+}
+
+.menu {
+  background: var(--cor-superficie);
+  border-right: 1px solid var(--cor-borda);
+  padding: 16px 12px;
+}
+
+.marca {
+  font-weight: 700;
+  font-size: 20px;
+  padding: 4px 10px 16px;
+}
+
+nav {
+  display: grid;
+  gap: 2px;
+}
+
+nav a {
+  color: var(--cor-texto);
+  text-decoration: none;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+nav a:hover {
+  background: var(--cor-fundo);
+}
+
+nav a.ativo {
+  background: var(--cor-destaque);
+  color: var(--cor-destaque-texto);
+}
+
+.conteudo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topo {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--cor-borda);
+  background: var(--cor-superficie);
+}
+
+.area {
+  padding: 24px;
+}
+
+@media (max-width: 700px) {
+  .casca {
+    grid-template-columns: 1fr;
+  }
+  .menu {
+    border-right: none;
+    border-bottom: 1px solid var(--cor-borda);
+  }
+  nav {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+}

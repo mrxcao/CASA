@@ -1,0 +1,66 @@
+<div class="cabecalho">
+  <h1>Dashboard</h1>
+  <button type="button" (click)="atualizar()" [disabled]="carregando()">Atualizar</button>
+</div>
+
+@if (erro()) {
+  <p class="erro">{{ erro() }}</p>
+}
+
+@if (resumo(); as r) {
+  <section class="cartoes">
+    <div class="cartao">
+      <span>Prestadores</span><strong>{{ r.prestadores }}</strong>
+    </div>
+    <div class="cartao">
+      <span>Produtos</span><strong>{{ r.produtos }}</strong>
+    </div>
+    <div class="cartao">
+      <span>Manuais</span><strong>{{ r.manuais }}</strong>
+    </div>
+    <div class="cartao alerta">
+      <span>Garantias a vencer (30 dias)</span><strong>{{ r.garantias.length }}</strong>
+    </div>
+    <div class="cartao">
+      <span>Próximos 14 dias</span><strong>{{ r.proximos.length }}</strong>
+    </div>
+  </section>
+
+  <div class="colunas">
+    <section class="bloco">
+      <h2>Garantias a vencer</h2>
+      @if (r.garantias.length === 0) {
+        <p class="vazio">Nenhuma garantia vence nos próximos 30 dias.</p>
+      } @else {
+        <ul>
+          @for (g of r.garantias; track g._id) {
+            <li>
+              <span class="item-titulo">{{ g.nome }}</span>
+              <span class="item-meta">vence em {{ g.garantiaAte | date: 'dd/MM/yyyy' }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="bloco">
+      <h2>Próximos compromissos</h2>
+      @if (r.proximos.length === 0) {
+        <p class="vazio">Nada agendado para os próximos 14 dias.</p>
+      } @else {
+        <ul>
+          @for (e of r.proximos; track e._id) {
+            <li>
+              <span class="item-titulo">{{
+                e.titulo || (e.tipo === 'visita' ? 'Visita' : 'Compra')
+              }}</span>
+              <span class="item-meta">{{ e.entrada | date: 'dd/MM HH:mm' }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+} @else if (carregando()) {
+  <p class="vazio">Carregando...</p>
+}

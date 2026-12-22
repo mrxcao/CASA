@@ -1,12 +1,15 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { TemaService } from './core/tema/tema.service';
 
 @Component({
   imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('casa-front');
+  // Injetado aqui para aplicar o tema salvo já no carregamento.
+  constructor() {
+    inject(TemaService);
+  }
 }

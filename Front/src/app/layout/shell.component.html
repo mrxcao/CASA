@@ -1,0 +1,33 @@
+<div class="casca">
+  <aside class="menu">
+    <div class="marca">Casa</div>
+    <nav>
+      @for (item of menu; track item.caminho) {
+        <a
+          [routerLink]="item.caminho"
+          routerLinkActive="ativo"
+          [routerLinkActiveOptions]="{ exact: item.caminho === '/' }"
+        >
+          {{ item.rotulo }}
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <div class="conteudo">
+    <header class="topo">
+      <button
+        type="button"
+        (click)="tema.alternar()"
+        [attr.aria-label]="'Trocar para tema ' + (tema.tema() === 'claro' ? 'escuro' : 'claro')"
+      >
+        {{ tema.tema() === 'claro' ? 'Modo escuro' : 'Modo claro' }}
+      </button>
+      <button type="button" (click)="sair()">Sair</button>
+    </header>
+
+    <main class="area">
+      <router-outlet />
+    </main>
+  </div>
+</div>
