@@ -4,7 +4,7 @@ import cors from 'cors';
 import pinoHttp from 'pino-http';
 import { env } from './config/env.js';
 import { logger } from './utils/logger.js';
-import { estadoBanco } from './db/mongoose.js';
+import { estadoBanco, pingBanco } from './db/mongoose.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { notFound } from './middlewares/notFound.js';
 import { authMiddleware, exigirPapel } from './middlewares/auth.js';
@@ -24,6 +24,16 @@ app.use(express.json({ limit: '100kb' }));
 // Sem autenticação. Todas as outras rotas exigirão Bearer token.
 app.get('/health', (req, res) => {
   res.json({ ok: true, banco: estadoBanco() });
+});
+
+// Teste de conexão com o banco, sem autenticação. Equivale a "select 1 as OK".
+app.get('/health/banco', async (req, res) => {
+  try {
+    const ok = await pingBanco();
+    res.status(ok ? 200 : 503).json({ OK: ok ? 1 : 0 });
+  } catch {
+    res.status(503).json({ OK: 0, erro: 'banco indisponível' });
+  }
 });
 
 // Rotas de /api/v1. Tudo exige token, exceto /auth/login (o logout valida o próprio token).
