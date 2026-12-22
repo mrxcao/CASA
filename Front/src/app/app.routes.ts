@@ -6,6 +6,8 @@ import { EmBreveComponent } from './features/em-breve/em-breve.component';
 import { ShellComponent } from './layout/shell.component';
 import { PrestadoresListaComponent } from './features/prestadores/lista/prestadores-lista.component';
 import { PrestadorFormComponent } from './features/prestadores/form/prestador-form.component';
+import { TiposPrestadorListaComponent } from './features/tipos-prestador/lista/tipos-prestador-lista.component';
+import { TipoPrestadorFormComponent } from './features/tipos-prestador/form/tipo-prestador-form.component';
 
 // Tudo depois do login fica dentro do layout com menu. Sem token, vai para /login.
 export const routes: Routes = [
@@ -19,11 +21,9 @@ export const routes: Routes = [
       { path: 'prestadores', component: PrestadoresListaComponent },
       { path: 'prestadores/novo', component: PrestadorFormComponent },
       { path: 'prestadores/:id', component: PrestadorFormComponent },
-      {
-        path: 'tipos-prestador',
-        component: EmBreveComponent,
-        data: { titulo: 'Tipos de prestador' },
-      },
+      { path: 'tipos-prestador', component: TiposPrestadorListaComponent },
+      { path: 'tipos-prestador/novo', component: TipoPrestadorFormComponent },
+      { path: 'tipos-prestador/:id', component: TipoPrestadorFormComponent },
       { path: 'empresas', component: EmBreveComponent, data: { titulo: 'Empresas' } },
       { path: 'lojas', component: EmBreveComponent, data: { titulo: 'Lojas' } },
       { path: 'produtos', component: EmBreveComponent, data: { titulo: 'Produtos' } },
