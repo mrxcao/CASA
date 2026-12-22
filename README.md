@@ -92,6 +92,12 @@ pm2 start ecosystem.config.cjs
 
 ## Testar a conexão
 
+Com a API no ar (`npm run dev` em outro terminal), o comando abaixo testa as duas rotas usando `PORT` e `HOST` do `.env`:
+
+```
+npm run check
+```
+
 Duas rotas sem autenticação:
 
 - `GET /health`: diz se a API está no ar e o estado da conexão com o banco.

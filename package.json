@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "user:create": "node --env-file=.env scripts/criar-usuario.js"
+    "user:create": "node --env-file=.env scripts/criar-usuario.js",
+    "check": "node --env-file=.env scripts/checar-api.js"
   },
   "dependencies": {
     "argon2": "^0.45.3",
