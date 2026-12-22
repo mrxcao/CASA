@@ -118,6 +118,24 @@ Todas as rotas, exceto `/health`, `/health/banco` e `/api/v1/auth/login`, exigem
 
 Erros seguem o formato `{ "error": { "code", "message", "details?" } }`.
 
+## Cadastros e arquivos
+
+Todas as rotas abaixo exigem token. Listas aceitam `?page=1&limit=20`, `?q=` (busca pelo nome) e `?ativo=`.
+
+| Recurso                         | Rotas                                                       | Observação                                       |
+| ------------------------------- | ----------------------------------------------------------- | ------------------------------------------------ |
+| `/api/v1/tipos-prestador`       | CRUD                                                        | exclusão lógica                                  |
+| `/api/v1/empresas`              | CRUD                                                        | CNPJ opcional, único quando informado            |
+| `/api/v1/lojas`                 | CRUD                                                        | loja física exige endereço                       |
+| `/api/v1/prestadores`           | CRUD                                                        | exige ao menos um tipo                           |
+| `/api/v1/produtos`              | CRUD, `GET /garantias?ate=`, `POST/DELETE /:id/nota-fiscal` | valor em centavos; garantias vencendo            |
+| `/api/v1/calendario`            | CRUD, `?de=&ate=&tipo=`                                     | exclusão física                                  |
+| `/api/v1/manuais`               | CRUD, `/:id/conteudo`, `/:id/conteudo/arquivo`              | texto, link, pdf, imagem ou vídeo no mesmo campo |
+| `/api/v1/<recurso>/:id/imagens` | `POST` (campo `arquivo`), `DELETE /:chave`                  | até 10 por registro                              |
+| `/api/v1/arquivos/:chave`       | `GET`                                                       | download autenticado                             |
+
+Upload: o tipo é conferido pelo conteúdo do arquivo, não pela extensão. Imagens: jpeg, png, webp, heic. PDF: pdf. Vídeo: mp4, webm. Limites: `UPLOAD_MAX_MB` (imagem e PDF) e `UPLOAD_VIDEO_MAX_MB` (vídeo).
+
 ## Testes
 
 ```

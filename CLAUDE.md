@@ -370,7 +370,7 @@ Bem adquirido para a casa: eletrodoméstico, equipamento, móvel.
 | -------- | ------------------------------------- | -------------------------------------------------------------------- |
 | produto  | ObjectId → produtos                   | obrigatório                                                          |
 | titulo   | String                                | obrigatório                                                          |
-| conteudo | [itemManual]                          | obrigatório, 1 ou mais. Um único campo aceita todos os tipos abaixo  |
+| conteudo | [itemManual]                          | lista; pode começar vazia e os itens entram depois. Um único campo aceita todos os tipos abaixo  |
 | imagens  | [arquivo]                             | capa, prints                                                         |
 
 Cada `itemManual` tem `tipo` e o campo que o tipo exige:
@@ -382,6 +382,8 @@ Cada `itemManual` tem `tipo` e o campo que o tipo exige:
 | `imagem` | `arquivo`                                  | jpeg, png, webp, heic                 |
 | `video`  | `arquivo`                                  | mp4 ou webm, limite `UPLOAD_VIDEO_MAX_MB` |
 | `link`   | `url` (só `https`)                     | ex.: vídeo no YouTube                 |
+
+Itens `texto` e `link` entram por `POST /api/v1/manuais/:id/conteudo` (JSON). Arquivos entram por `POST /api/v1/manuais/:id/conteudo/arquivo` (multipart, campos `arquivo` e `tipo`). Remover item: `DELETE /api/v1/manuais/:id/conteudo/:itemId`.
 
 Validação: o schema Mongoose confere que o campo exigido pelo `tipo` existe. Um item pode ter só o que o tipo pede.
 
