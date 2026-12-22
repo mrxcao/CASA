@@ -1,3 +1,4 @@
+import { ZodError } from 'zod';
 import { AppError } from '../shared/errors.js';
 import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
@@ -12,6 +13,11 @@ function responder(res, status, code, message, details) {
 export function errorHandler(err, req, res, _next) {
   if (err instanceof AppError) {
     return responder(res, err.status, err.code, err.message, err.details);
+  }
+
+  if (err instanceof ZodError) {
+    const detalhes = err.issues.map((i) => ({ campo: i.path.join('.'), mensagem: i.message }));
+    return responder(res, 400, 'VALIDATION_ERROR', 'Dados inválidos', detalhes);
   }
 
   if (err.type === 'entity.parse.failed') {

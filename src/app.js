@@ -7,6 +7,10 @@ import { logger } from './utils/logger.js';
 import { estadoBanco } from './db/mongoose.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { notFound } from './middlewares/notFound.js';
+import { authMiddleware, exigirPapel } from './middlewares/auth.js';
+import authRoutes from './modules/auth/auth.routes.js';
+import tokenRoutes from './modules/tokens/token.routes.js';
+import usuarioRoutes from './modules/usuarios/usuario.routes.js';
 
 // Monta o Express sem chamar listen(). Os testes importam este arquivo.
 export const app = express();
@@ -22,7 +26,10 @@ app.get('/health', (req, res) => {
   res.json({ ok: true, banco: estadoBanco() });
 });
 
-// As rotas de /api/v1 entram aqui conforme os módulos forem criados.
+// Rotas de /api/v1. Tudo exige token, exceto /auth/login (o logout valida o próprio token).
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/tokens', authMiddleware, exigirPapel('admin'), tokenRoutes);
+app.use('/api/v1/usuarios', authMiddleware, exigirPapel('admin'), usuarioRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
