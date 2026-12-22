@@ -14,19 +14,18 @@
         <input formControlName="nome" />
       </label>
 
-      <fieldset class="campo largo">
-        <legend>Tipos de serviço *</legend>
-        <div class="checks">
+      <label class="campo largo">
+        Tipo de serviço *
+        <select formControlName="tipo">
+          <option value="">Selecione...</option>
           @for (t of tipos(); track t._id) {
-            <label class="check">
-              <input type="checkbox" [checked]="marcado(t._id)" (change)="alternarTipo(t._id)" />
-              {{ t.nome }}
-            </label>
-          } @empty {
-            <span class="vazio">Cadastre um tipo de prestador antes.</span>
+            <option [value]="t._id">{{ t.nome }}</option>
           }
-        </div>
-      </fieldset>
+        </select>
+      </label>
+      @if (tipos().length === 0) {
+        <span class="vazio">Cadastre um tipo de prestador antes.</span>
+      }
 
       <label class="campo">
         Empresa

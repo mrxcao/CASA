@@ -46,7 +46,7 @@ export class PrestadorFormComponent {
 
   readonly form = this.fb.nonNullable.group({
     nome: ['', [Validators.required, Validators.maxLength(150)]],
-    tipos: this.fb.nonNullable.control<string[]>([], Validators.required),
+    tipo: this.fb.nonNullable.control('', Validators.required),
     empresa: [''],
     conselho: ['', Validators.maxLength(20)],
     numeroRegistro: ['', Validators.maxLength(30)],
@@ -81,18 +81,6 @@ export class PrestadorFormComponent {
 
   removerTelefone(indice: number): void {
     this.telefones.removeAt(indice);
-  }
-
-  marcado(id: string): boolean {
-    return this.form.controls.tipos.value.includes(id);
-  }
-
-  alternarTipo(id: string): void {
-    const atual = this.form.controls.tipos.value;
-    this.form.controls.tipos.setValue(
-      atual.includes(id) ? atual.filter((t) => t !== id) : [...atual, id],
-    );
-    this.form.controls.tipos.markAsTouched();
   }
 
   async salvar(): Promise<void> {
@@ -149,7 +137,8 @@ export class PrestadorFormComponent {
   private preencher(p: Prestador): void {
     this.form.patchValue({
       nome: p.nome,
-      tipos: p.tipos,
+      // A tela trabalha com uma especialidade só. Se o registro antigo tiver mais de uma, mostra a primeira.
+      tipo: p.tipos[0] ?? '',
       empresa: p.empresa ?? '',
       conselho: p.registroProfissional?.conselho ?? '',
       numeroRegistro: p.registroProfissional?.numero ?? '',
@@ -183,7 +172,7 @@ export class PrestadorFormComponent {
 
     return {
       nome: v.nome.trim(),
-      tipos: v.tipos,
+      tipos: [v.tipo],
       empresa: v.empresa || null,
       registroProfissional: {
         conselho: texto(v.conselho),

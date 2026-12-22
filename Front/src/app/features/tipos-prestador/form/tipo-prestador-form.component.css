@@ -58,6 +58,11 @@ fieldset {
   gap: 12px;
 }
 
+/* A regra global de input ocupa a largura toda; checkbox precisa do tamanho natural. */
+.check input {
+  width: auto;
+}
+
 .check {
   display: flex;
   gap: 6px;

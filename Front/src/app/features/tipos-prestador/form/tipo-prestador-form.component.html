@@ -15,13 +15,13 @@
 
       <label class="check largo">
         <input type="checkbox" formControlName="atendeNaCasa" />
-        Costuma atender na casa
+        Costuma atender em casa
       </label>
-    </section>
 
-    <section class="bloco">
-      <h2>Descrição</h2>
-      <textarea formControlName="descricao" rows="3"></textarea>
+      <label class="campo largo">
+        Descrição
+        <textarea formControlName="descricao" rows="3"></textarea>
+      </label>
     </section>
 
     @if (erro()) {
