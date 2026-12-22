@@ -1,4 +1,5 @@
-# casa-api
+# 🏠 CASA
+## Compras e Acompanhamento de Serviços Automatizados
 
 API pessoal para registrar e acompanhar o que envolve a casa: prestadores de serviço, produtos adquiridos, empresas, lojas, manuais e calendário de visitas e compras.
 
