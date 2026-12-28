@@ -178,6 +178,7 @@ modules/produtos/
 - Todos os schemas com `timestamps: true`.
 - Exclusão lógica (`ativo: false`) em prestadores, empresas, lojas, produtos, tipos e usuários. `DELETE` físico só em `manuais`, `calendario` e arquivos.
 - Desativar usuário (`ativo: false`) bloqueia o login e faz o middleware recusar (401) todos os tokens dele, mesmo os não revogados. Não há `DELETE` de usuário. Quem desativa é sempre um admin, e ninguém desativa a própria conta.
+- CRUD de usuários só para admin: `GET /api/v1/usuarios`, `GET /:id`, `POST /` (nome, email, senha ≥ 8, papel) e `PATCH /:id` (nome, email, papel, senha, ativo). Senha nunca sai na resposta. Trocar a senha de outro usuário revoga os tokens dele. Admin não desativa nem rebaixa a própria conta.
 - Commits pequenos, mensagem em português no imperativo ("Adiciona rota de manuais").
 
 ## Variáveis de ambiente
