@@ -2,14 +2,19 @@
   <aside class="menu">
     <div class="marca">Casa</div>
     <nav>
-      @for (item of menu; track item.caminho) {
-        <a
-          [routerLink]="item.caminho"
-          routerLinkActive="ativo"
-          [routerLinkActiveOptions]="{ exact: item.caminho === '/' }"
-        >
-          {{ item.rotulo }}
-        </a>
+      @for (item of menu; track item.rotulo) {
+        @if (item.caminho) {
+          <a
+            [routerLink]="item.caminho"
+            routerLinkActive="ativo"
+            [routerLinkActiveOptions]="{ exact: item.caminho === '/' }"
+            [class.recuo]="item.recuo"
+          >
+            {{ item.rotulo }}
+          </a>
+        } @else {
+          <span class="grupo">{{ item.rotulo }}</span>
+        }
       }
     </nav>
   </aside>

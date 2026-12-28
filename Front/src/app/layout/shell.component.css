@@ -32,6 +32,19 @@ nav a:hover {
   background: var(--cor-fundo);
 }
 
+nav a.recuo {
+  padding-left: 24px;
+}
+
+.grupo {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+  padding: 12px 10px 4px;
+}
+
 nav a.ativo {
   background: var(--cor-destaque);
   color: var(--cor-destaque-texto);
@@ -66,5 +79,8 @@ nav a.ativo {
   }
   nav {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+  .grupo {
+    grid-column: 1 / -1;
   }
 }

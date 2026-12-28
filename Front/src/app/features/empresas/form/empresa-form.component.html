@@ -113,7 +113,7 @@
 
     @if (idEdicao) {
       <section class="bloco">
-        <h2>Pessoas desta empresa</h2>
+        <h2>👷🏻Pessoas desta empresa</h2>
         @for (p of pessoas(); track p._id) {
           <a class="pessoa" [routerLink]="['/prestadores', p._id]">{{ p.nome }}</a>
         } @empty {
