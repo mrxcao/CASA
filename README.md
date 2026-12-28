@@ -1,4 +1,5 @@
 # 🏠 CASA
+
 ## Compras e Acompanhamento de Serviços Automatizados
 
 API pessoal para registrar e acompanhar o que envolve a casa: prestadores de serviço, produtos adquiridos, empresas, lojas, manuais e calendário de visitas e compras.
@@ -108,14 +109,17 @@ Troque a porta se o seu `.env` usar outra.
 
 Todas as rotas, exceto `/health`, `/health/banco` e `/api/v1/auth/login`, exigem o cabeçalho `Authorization: Bearer <token>`.
 
-| Método   | Rota                   | Quem        | Descrição                                                                                           |
-| -------- | ---------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
-| `POST`   | `/api/v1/auth/login`   | público     | `{ email, senha }` → `{ token }`. Até 5 tentativas erradas a cada 15 min, por IP e e-mail           |
-| `POST`   | `/api/v1/auth/logout`  | autenticado | Revoga o token usado                                                                                |
-| `POST`   | `/api/v1/tokens`       | admin       | `{ nome, aplicacao }` → token de aplicação. O token aparece só nessa resposta                       |
-| `GET`    | `/api/v1/tokens`       | admin       | Lista os tokens ativos, paginado (`?page=1&limit=20`)                                               |
-| `DELETE` | `/api/v1/tokens/:id`   | admin       | Revoga um token                                                                                     |
-| `PATCH`  | `/api/v1/usuarios/:id` | admin       | `{ ativo: false }` desativa o usuário. Ele perde o acesso na hora, inclusive com tokens já emitidos |
+| Método   | Rota                   | Quem        | Descrição                                                                                                                                                                                                |
+| -------- | ---------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST`   | `/api/v1/auth/login`   | público     | `{ email, senha }` → `{ token }`. Até 5 tentativas erradas a cada 15 min, por IP e e-mail                                                                                                                |
+| `POST`   | `/api/v1/auth/logout`  | autenticado | Revoga o token usado                                                                                                                                                                                     |
+| `POST`   | `/api/v1/tokens`       | admin       | `{ nome, aplicacao }` → token de aplicação. O token aparece só nessa resposta                                                                                                                            |
+| `GET`    | `/api/v1/tokens`       | admin       | Lista os tokens ativos, paginado (`?page=1&limit=20`)                                                                                                                                                    |
+| `DELETE` | `/api/v1/tokens/:id`   | admin       | Revoga um token                                                                                                                                                                                          |
+| `GET`    | `/api/v1/usuarios`     | admin       | Lista usuários, sem senha. `?q=`, `?ativo=`                                                                                                                                                              |
+| `GET`    | `/api/v1/usuarios/:id` | admin       | Busca um usuário                                                                                                                                                                                         |
+| `POST`   | `/api/v1/usuarios`     | admin       | `{ nome, email, senha (mín. 8), papel? }`. Não existe cadastro público                                                                                                                                   |
+| `PATCH`  | `/api/v1/usuarios/:id` | admin       | Altera `nome`, `email`, `papel`, `senha` ou `ativo`. `ativo: false` corta o acesso na hora. Trocar a senha encerra os outros tokens do usuário. Ninguém altera a própria conta para desativada ou membro |
 
 Erros seguem o formato `{ "error": { "code", "message", "details?" } }`.
 
@@ -164,7 +168,7 @@ src/
 ├─ modules/
 │  ├─ auth/            # login e logout
 │  ├─ tokens/          # tokens de sessão e de aplicação
-│  └─ usuarios/        # usuários e desativação
+│  └─ usuarios/        # usuários (CRUD para admin, desativação)
 ├─ shared/             # erros, senhas
 └─ utils/              # logger
 scripts/criar-usuario.js
