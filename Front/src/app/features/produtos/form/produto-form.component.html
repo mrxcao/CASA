@@ -1,0 +1,92 @@
+<div class="cabecalho">
+  <h1>{{ editando ? 'Editar produto' : 'Novo produto' }}</h1>
+  <a routerLink="/produtos">Voltar para a lista</a>
+</div>
+
+@if (carregando()) {
+  <p class="vazio">Carregando...</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <section class="bloco">
+      <h2>Identificação</h2>
+      <label class="campo largo">
+        Nome *
+        <input formControlName="nome" placeholder="Ex.: Geladeira da cozinha" />
+      </label>
+      <label class="campo">
+        Categoria
+        <input formControlName="categoria" placeholder="Ex.: eletrodoméstico" />
+      </label>
+      <label class="campo">
+        Marca
+        <input formControlName="marca" />
+      </label>
+      <label class="campo">
+        Modelo
+        <input formControlName="modelo" />
+      </label>
+      <label class="campo">
+        Número de série
+        <input formControlName="numeroSerie" />
+      </label>
+      <label class="campo">
+        Cômodo
+        <input formControlName="comodo" placeholder="Ex.: Cozinha" />
+      </label>
+    </section>
+
+    <section class="bloco">
+      <h2>Compra</h2>
+      <label class="campo">
+        Loja
+        <select formControlName="loja">
+          <option value="">Não informada</option>
+          @for (l of lojas(); track l._id) {
+            <option [value]="l._id">{{ l.nome }}</option>
+          }
+        </select>
+      </label>
+      <label class="campo">
+        Fabricante
+        <select formControlName="fabricante">
+          <option value="">Não informado</option>
+          @for (e of empresas(); track e._id) {
+            <option [value]="e._id">{{ e.nome }}</option>
+          }
+        </select>
+      </label>
+      <label class="campo">
+        Data da compra
+        <input type="date" formControlName="dataCompra" />
+      </label>
+      <label class="campo">
+        Valor (R$)
+        <input formControlName="valor" placeholder="3.799,00" inputmode="decimal" />
+      </label>
+      <label class="campo">
+        Garantia até
+        <input type="date" formControlName="garantiaAte" />
+      </label>
+    </section>
+
+    <section class="bloco">
+      <h2>Observações</h2>
+      <textarea formControlName="observacoes" rows="4"></textarea>
+      <p class="ajuda">Nota fiscal e fotos são anexados em uma próxima etapa.</p>
+    </section>
+
+    @if (erro()) {
+      <p class="erro">{{ erro() }}</p>
+    }
+    @for (e of errosDeCampo(); track e.campo) {
+      <p class="erro">{{ e.campo }}: {{ e.mensagem }}</p>
+    }
+
+    <footer class="acoes">
+      <a routerLink="/produtos">Cancelar</a>
+      <button type="submit" class="primario" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </footer>
+  </form>
+}
