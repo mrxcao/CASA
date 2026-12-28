@@ -55,7 +55,7 @@
             </div>
             <div class="acoes-item">
               @if (item.arquivo) {
-                <button type="button" (click)="abrirArquivo(item)">Abrir</button>
+                <button type="button" (click)="baixarArquivo(item)">Baixar</button>
               }
               <button type="button" (click)="removerItem(item)" [disabled]="enviandoItem()">
                 Remover

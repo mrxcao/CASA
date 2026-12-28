@@ -141,14 +141,19 @@ export class ManualFormComponent {
     await this.executarItem(() => this.servico.removerItem(this.idEdicao as string, item._id));
   }
 
-  // Abre o arquivo autenticado numa aba nova.
-  async abrirArquivo(item: ItemManual): Promise<void> {
+  // Baixa o arquivo autenticado e salva com o nome original. Clique direto, sem pop-up.
+  async baixarArquivo(item: ItemManual): Promise<void> {
     if (!item.arquivo) return;
     try {
       const blob = await firstValueFrom(this.servico.baixarArquivo(item.arquivo.chave));
-      window.open(URL.createObjectURL(blob), '_blank');
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = item.arquivo.nomeOriginal;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
-      this.erroConteudo.set('Não foi possível abrir o arquivo.');
+      this.erroConteudo.set('Não foi possível baixar o arquivo.');
     }
   }
 
