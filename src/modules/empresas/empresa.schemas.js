@@ -19,4 +19,4 @@ const base = z
   .strict();
 
 export const criarEmpresaSchema = base;
-export const atualizarEmpresaSchema = base.partial();
+export const atualizarEmpresaSchema = base.extend({ ativo: z.boolean() }).partial();

@@ -20,7 +20,7 @@ const base = z
   .strict();
 
 export const criarProdutoSchema = base;
-export const atualizarProdutoSchema = base.partial();
+export const atualizarProdutoSchema = base.extend({ ativo: z.boolean() }).partial();
 
 // Filtro da listagem de garantias: vencem até a data informada (padrão: 30 dias).
 export const garantiasSchema = z

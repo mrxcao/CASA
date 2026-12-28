@@ -172,3 +172,18 @@ describe('especialidades do prestador', () => {
     expect(trocaComLimpeza.body.especialidades).toEqual([]);
   });
 });
+
+describe('reativação de especialidade', () => {
+  it('volta a ficar ativa com PATCH ativo true', async () => {
+    const tipo = await criarTipo('Veterinário reativação');
+    const id = await criarEspecialidade('Felinos reativação', tipo);
+    await request(app).delete(`/api/v1/especialidades/${id}`).set(auth());
+
+    const res = await request(app)
+      .patch(`/api/v1/especialidades/${id}`)
+      .set(auth())
+      .send({ ativo: true });
+    expect(res.status).toBe(200);
+    expect(res.body.ativo).toBe(true);
+  });
+});

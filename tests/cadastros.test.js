@@ -202,3 +202,35 @@ describe('contato', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('reativação', () => {
+  it('tipo desativado volta a ficar ativo com PATCH ativo true', async () => {
+    const criado = await request(app)
+      .post('/api/v1/tipos-prestador')
+      .set(auth())
+      .send({ nome: 'Pintor' });
+    const id = criado.body._id;
+    await request(app).delete(`/api/v1/tipos-prestador/${id}`).set(auth());
+
+    const reativado = await request(app)
+      .patch(`/api/v1/tipos-prestador/${id}`)
+      .set(auth())
+      .send({ ativo: true });
+    expect(reativado.status).toBe(200);
+    expect(reativado.body.ativo).toBe(true);
+  });
+
+  it('nome de tipo desativado continua ocupado: criar outro igual devolve 409', async () => {
+    const criado = await request(app)
+      .post('/api/v1/tipos-prestador')
+      .set(auth())
+      .send({ nome: 'Jardineiro' });
+    await request(app).delete(`/api/v1/tipos-prestador/${criado.body._id}`).set(auth());
+
+    const repetido = await request(app)
+      .post('/api/v1/tipos-prestador')
+      .set(auth())
+      .send({ nome: 'Jardineiro' });
+    expect(repetido.status).toBe(409);
+  });
+});

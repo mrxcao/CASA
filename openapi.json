@@ -4009,6 +4009,9 @@
       "AtualizarTipoPrestador": {
         "type": "object",
         "properties": {
+          "ativo": {
+            "type": "boolean"
+          },
           "nome": {
             "type": "string"
           },
@@ -4071,6 +4074,9 @@
       "AtualizarEspecialidade": {
         "type": "object",
         "properties": {
+          "ativo": {
+            "type": "boolean"
+          },
           "nome": {
             "type": "string",
             "maxLength": 100
@@ -4176,6 +4182,9 @@
       "AtualizarEmpresa": {
         "type": "object",
         "properties": {
+          "ativo": {
+            "type": "boolean"
+          },
           "nome": {
             "type": "string"
           },
@@ -4283,6 +4292,9 @@
       "AtualizarLoja": {
         "type": "object",
         "properties": {
+          "ativo": {
+            "type": "boolean"
+          },
           "nome": {
             "type": "string"
           },
@@ -4439,6 +4451,9 @@
       "AtualizarPrestador": {
         "type": "object",
         "properties": {
+          "ativo": {
+            "type": "boolean"
+          },
           "nome": {
             "type": "string"
           },
@@ -4597,6 +4612,9 @@
       "AtualizarProduto": {
         "type": "object",
         "properties": {
+          "ativo": {
+            "type": "boolean"
+          },
           "nome": {
             "type": "string"
           },
@@ -4753,6 +4771,9 @@
       "AtualizarCalendario": {
         "type": "object",
         "properties": {
+          "ativo": {
+            "type": "boolean"
+          },
           "tipo": {
             "type": "string",
             "enum": [
@@ -4918,6 +4939,9 @@
       "AtualizarManual": {
         "type": "object",
         "properties": {
+          "ativo": {
+            "type": "boolean"
+          },
           "produto": {
             "$ref": "#/components/schemas/ObjectIdStr"
           },

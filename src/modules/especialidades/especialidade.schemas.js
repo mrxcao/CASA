@@ -10,4 +10,7 @@ export const criarEspecialidadeSchema = z
   .strict();
 
 // O tipo não muda depois de criada: prestadores usam a especialidade junto com o tipo.
-export const atualizarEspecialidadeSchema = criarEspecialidadeSchema.omit({ tipo: true }).partial();
+export const atualizarEspecialidadeSchema = criarEspecialidadeSchema
+  .omit({ tipo: true })
+  .extend({ ativo: z.boolean() })
+  .partial();

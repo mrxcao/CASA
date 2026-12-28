@@ -32,4 +32,4 @@ const base = z
   .strict();
 
 export const criarPrestadorSchema = base;
-export const atualizarPrestadorSchema = base.partial();
+export const atualizarPrestadorSchema = base.extend({ ativo: z.boolean() }).partial();

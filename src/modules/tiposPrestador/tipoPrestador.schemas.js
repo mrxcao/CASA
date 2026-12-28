@@ -8,4 +8,6 @@ export const criarTipoPrestadorSchema = z
   })
   .strict();
 
-export const atualizarTipoPrestadorSchema = criarTipoPrestadorSchema.partial();
+export const atualizarTipoPrestadorSchema = criarTipoPrestadorSchema
+  .extend({ ativo: z.boolean() })
+  .partial();

@@ -15,4 +15,4 @@ const base = z
   .strict();
 
 export const criarLojaSchema = base;
-export const atualizarLojaSchema = base.partial();
+export const atualizarLojaSchema = base.extend({ ativo: z.boolean() }).partial();
