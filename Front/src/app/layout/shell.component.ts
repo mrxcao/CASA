@@ -21,28 +21,28 @@ export class ShellComponent {
   protected readonly tema = inject(TemaService);
 
   protected readonly menu: ItemMenu[] = [
-    { rotulo: 'Dashboard', caminho: '/' },
-    { rotulo: 'Calendário', caminho: '/calendario' },
-    { rotulo: 'PF', filhos: [{ rotulo: 'Prestadores', caminho: '/prestadores' }] },
+    { rotulo: '📊 Dashboard', caminho: '/' },
+    { rotulo: '📅 Calendário', caminho: '/calendario' },
+    { rotulo: 'PF', filhos: [{ rotulo: '👷🏻 Prestadores', caminho: '/prestadores' }] },
     {
       rotulo: 'Compras',
       filhos: [
-        { rotulo: 'Produtos', caminho: '/produtos' },
-        { rotulo: 'Manuais', caminho: '/manuais' },
+        { rotulo: '📦 Produtos', caminho: '/produtos' },
+        { rotulo: '📖 Manuais', caminho: '/manuais' },
       ],
     },
     {
       rotulo: 'PJ',
       filhos: [
-        { rotulo: 'Empresas', caminho: '/empresas' },
-        { rotulo: 'Lojas', caminho: '/lojas' },
+        { rotulo: '🏢 Empresas', caminho: '/empresas' },
+        { rotulo: '🏪 Lojas', caminho: '/lojas' },
       ],
     },
     {
       rotulo: 'Configurações',
       filhos: [
-        { rotulo: 'Tipos de prestador', caminho: '/tipos-prestador' },
-        { rotulo: 'Especialidades', caminho: '/especialidades' },
+        { rotulo: '📋 Tipos de prestador', caminho: '/tipos-prestador' },
+        { rotulo: '🎨 Especialidades', caminho: '/especialidades' },
       ],
     },
   ];
