@@ -80,13 +80,25 @@ add('/api/v1/tokens/{id}', 'delete', {
   tags: ['Admin'], summary: 'Revoga um token', security: SEG, parameters: [ID],
   responses: { 204: { description: 'Revogado' }, 400: ERRO, 401: ERRO, 403: ERRO, 404: ERRO },
 });
+const USUARIO_SEG = { tags: ['Admin'], security: SEG };
+add('/api/v1/usuarios', 'get', {
+  ...USUARIO_SEG, summary: 'Lista usuários (sem senha)', parameters: [...qLista, ...qAtivo],
+  responses: { 200: resp('Lista', paginado('UsuarioResumo')), 401: ERRO, 403: ERRO },
+});
+add('/api/v1/usuarios', 'post', {
+  ...USUARIO_SEG, summary: 'Cria usuário (só admin; não existe cadastro público)',
+  requestBody: { required: true, content: json(ref('CriarUsuario')) },
+  responses: { 201: resp('Criado', ref('UsuarioResumo')), 400: ERRO, 401: ERRO, 403: ERRO, 409: ERRO },
+});
+add('/api/v1/usuarios/{id}', 'get', {
+  ...USUARIO_SEG, summary: 'Busca um usuário', parameters: [ID],
+  responses: { 200: resp('Usuário', ref('UsuarioResumo')), 400: ERRO, 401: ERRO, 403: ERRO, 404: ERRO },
+});
 add('/api/v1/usuarios/{id}', 'patch', {
-  tags: ['Admin'], summary: 'Ativa ou desativa um usuário. Desativado perde o acesso na hora', security: SEG,
-  parameters: [ID],
-  requestBody: { required: true, content: json(ref('AtivarUsuario')) },
+  ...USUARIO_SEG, summary: 'Altera usuário. Desativado perde o acesso na hora; trocar senha encerra os outros tokens dele', parameters: [ID],
+  requestBody: { required: true, content: json(ref('AtualizarUsuario')) },
   responses: { 200: resp('Atualizado', ref('UsuarioResumo')), 400: ERRO, 401: ERRO, 403: ERRO, 404: ERRO },
 });
-
 // ---------- CRUDs ----------
 function crud(o) {
   const tag = [o.tag];
@@ -219,8 +231,9 @@ const schemas = {
   CriarToken: fechado({ nome: { type: 'string', maxLength: 100 }, aplicacao: { type: 'string', maxLength: 100 } }, ['nome', 'aplicacao']),
   TokenCriado: { type: 'object', properties: { token: str, nome: str, aplicacao: str } },
   Token: { type: 'object', properties: { _id: str, usuario: str, tipo: { type: 'string', enum: ['sessao', 'aplicacao'] }, nome: str, aplicacao: str, revogadoEm: { type: ['string', 'null'], format: 'date-time' }, ultimoUsoEm: { type: ['string', 'null'], format: 'date-time' }, createdAt: dt } },
-  AtivarUsuario: fechado({ ativo: bool }, ['ativo']),
-  UsuarioResumo: { type: 'object', properties: { id: str, nome: str, email: str, papel: { type: 'string', enum: ['admin', 'membro'] }, ativo: bool } },
+  CriarUsuario: fechado({ nome: { type: 'string', maxLength: 100 }, email: { type: 'string', format: 'email' }, senha: { type: 'string', minLength: 8, maxLength: 200 }, papel: { type: 'string', enum: ['admin', 'membro'] } }, ['nome', 'email', 'senha']),
+  AtualizarUsuario: fechado({ nome: { type: 'string', maxLength: 100 }, email: { type: 'string', format: 'email' }, senha: { type: 'string', minLength: 8, maxLength: 200 }, papel: { type: 'string', enum: ['admin', 'membro'] }, ativo: bool }, []),
+  UsuarioResumo: { type: 'object', properties: { _id: str, nome: str, email: str, papel: { type: 'string', enum: ['admin', 'membro'] }, ativo: bool, createdAt: dt, updatedAt: dt } },
   Endereco: fechado({
     cep: { type: 'string', pattern: '^\\d{8}$' }, logradouro: str, numero: str, complemento: str, bairro: str, cidade: str,
     uf: { type: 'string', pattern: '^[A-Za-z]{2}$', description: 'Salva em maiúsculas' },
