@@ -16,6 +16,7 @@ export interface ProdutoDetalhe {
   observacoes?: string;
   ativo: boolean;
   imagens?: ImagemArquivo[];
+  notaFiscal?: ImagemArquivo;
 }
 
 // Corpo enviado. null remove o vínculo ou o valor na atualização.

@@ -1,5 +1,7 @@
 import { ImagensEditorComponent } from '../../shared/imagens/imagens-editor.component';
 import { listarTodos } from '../../shared/listar-todos';
+import { ImagensService } from '../../shared/imagens/imagens.service';
+import { ImagemArquivo } from '../../shared/imagens/imagens.model';
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -23,6 +25,7 @@ import { centavosParaReais, diaParaIso, isoParaDia, reaisParaCentavos } from '..
 export class ProdutoFormComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly servico = inject(ProdutosService);
+  private readonly imagens = inject(ImagensService);
   private readonly empresasServico = inject(EmpresasService);
   private readonly lojasServico = inject(LojasService);
   private readonly router = inject(Router);
@@ -33,6 +36,11 @@ export class ProdutoFormComponent {
 
   readonly empresas = signal<EmpresaDetalhe[]>([]);
   readonly lojas = signal<LojaDetalhe[]>([]);
+  readonly notaFiscal = signal<ImagemArquivo | null>(null);
+  readonly ocupadoNota = signal(false);
+  readonly erroNota = signal<string | null>(null);
+  private arquivoNota: File | null = null;
+
   readonly carregando = signal(false);
   readonly salvando = signal(false);
   readonly erro = signal<string | null>(null);
@@ -123,7 +131,72 @@ export class ProdutoFormComponent {
     }
   }
 
+  escolhidaNota(evento: Event): void {
+    this.arquivoNota = (evento.target as HTMLInputElement).files?.[0] ?? null;
+  }
+
+  async enviarNota(): Promise<void> {
+    if (!this.arquivoNota || !this.idEdicao) return;
+    this.ocupadoNota.set(true);
+    this.erroNota.set(null);
+    try {
+      await firstValueFrom(this.servico.enviarNotaFiscal(this.idEdicao, this.arquivoNota));
+      this.arquivoNota = null;
+      await this.recarregarNota();
+    } catch (err) {
+      this.erroNota.set(this.mensagemNota(err));
+    } finally {
+      this.ocupadoNota.set(false);
+    }
+  }
+
+  async removerNota(): Promise<void> {
+    if (!this.idEdicao) return;
+    if (!confirm('Remover a nota fiscal? O arquivo também é apagado do servidor.')) return;
+    this.ocupadoNota.set(true);
+    this.erroNota.set(null);
+    try {
+      await firstValueFrom(this.servico.removerNotaFiscal(this.idEdicao));
+      this.notaFiscal.set(null);
+    } catch (err) {
+      this.erroNota.set(this.mensagemNota(err));
+    } finally {
+      this.ocupadoNota.set(false);
+    }
+  }
+
+  async baixarNota(): Promise<void> {
+    const nota = this.notaFiscal();
+    if (!nota) return;
+    try {
+      const blob = await firstValueFrom(this.imagens.binario(nota.chave));
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = nota.nomeOriginal;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      this.erroNota.set('Não foi possível baixar a nota fiscal.');
+    }
+  }
+
+  private async recarregarNota(): Promise<void> {
+    const p = await firstValueFrom(this.servico.buscar(this.idEdicao as string));
+    this.notaFiscal.set(p.notaFiscal ?? null);
+  }
+
+  private mensagemNota(err: unknown): string {
+    if (err instanceof HttpErrorResponse) {
+      if (err.status === 413) return 'Arquivo grande demais.';
+      if (err.status === 415) return 'Formato não aceito. Use PDF, jpeg, png, webp ou heic.';
+      return err.error?.error?.message ?? 'Não foi possível concluir.';
+    }
+    return 'Erro inesperado.';
+  }
+
   private preencher(p: ProdutoDetalhe): void {
+    this.notaFiscal.set(p.notaFiscal ?? null);
     this.form.patchValue({
       nome: p.nome,
       categoria: p.categoria ?? '',

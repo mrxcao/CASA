@@ -120,3 +120,19 @@ textarea {
   border-color: var(--cor-destaque);
   color: var(--cor-destaque-texto);
 }
+
+.acoes-item {
+  display: flex;
+  gap: 8px;
+}
+
+.envio {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.envio input[type='file'] {
+  width: auto;
+}

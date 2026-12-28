@@ -89,6 +89,36 @@
       <p class="ajuda">Salve o cadastro para enviar imagens.</p>
     }
 
+    @if (idEdicao) {
+      <section class="bloco">
+        <h2>Nota fiscal</h2>
+        @if (notaFiscal(); as nota) {
+          <p class="ajuda">{{ nota.nomeOriginal }}</p>
+          <div class="acoes-item">
+            <button type="button" (click)="baixarNota()">Baixar</button>
+            <button type="button" (click)="removerNota()" [disabled]="ocupadoNota()">
+              Remover
+            </button>
+          </div>
+        } @else {
+          <p class="ajuda">Nenhuma nota fiscal enviada.</p>
+        }
+        <div class="envio">
+          <input
+            type="file"
+            accept="application/pdf,image/jpeg,image/png,image/webp,image/heic"
+            (change)="escolhidaNota($event)"
+          />
+          <button type="button" (click)="enviarNota()" [disabled]="ocupadoNota()">
+            {{ ocupadoNota() ? 'Enviando...' : 'Enviar nota fiscal' }}
+          </button>
+        </div>
+        @if (erroNota()) {
+          <p class="erro">{{ erroNota() }}</p>
+        }
+      </section>
+    }
+
     @if (erro()) {
       <p class="erro">{{ erro() }}</p>
     }

@@ -43,6 +43,17 @@ export class ProdutosService {
     return this.http.patch(`${this.base}/${id}`, { ativo: true });
   }
 
+  // Envia a nota fiscal (pdf ou imagem). Substitui a anterior.
+  enviarNotaFiscal(id: string, arquivo: File): Observable<unknown> {
+    const corpo = new FormData();
+    corpo.append('arquivo', arquivo, arquivo.name);
+    return this.http.post(`${this.base}/${id}/nota-fiscal`, corpo);
+  }
+
+  removerNotaFiscal(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/${id}/nota-fiscal`);
+  }
+
   desativar(id: string): Observable<void> {
     return this.http.delete<void>(`${this.base}/${id}`);
   }
