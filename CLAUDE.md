@@ -292,6 +292,20 @@ Regras:
 | imagens      | [arquivo] |                                                         |
 | ativo        | Boolean   |                                                         |
 
+### `especialidades`
+
+Especialidade de um tipo de prestador (ex.: tipo Médico → especialidade Oncologista). Um tipo tem N especialidades; um prestador pode ter N especialidades, todas de algum dos seus tipos.
+
+| Campo     | Tipo                 | Obs.                                              |
+| --------- | -------------------- | ------------------------------------------------- |
+| nome      | String               | obrigatório, único dentro do mesmo tipo           |
+| tipo      | ObjectId → tiposPrestador | obrigatório, não muda depois de criada       |
+| descricao | String               |                                                   |
+| imagens   | [arquivo]            |                                                   |
+| ativo     | Boolean              |                                                   |
+
+Índice: `{ tipo: 1, nome: 1 }` único. Listagem aceita `?tipo=<id>`. Exclusão lógica.
+
 ### `empresas`
 
 Pessoa jurídica: empresa de um prestador, fabricante ou assistência técnica.
@@ -317,6 +331,7 @@ Pessoa jurídica: empresa de um prestador, fabricante ou assistência técnica.
 | nome                 | String                                             | obrigatório               |
 | tipos                | [ObjectId → tiposPrestador]                        | ao menos 1                |
 | empresa              | ObjectId → empresas                                | opcional                  |
+| especialidades       | [ObjectId → especialidades]                        | N, opcional. Cada uma precisa pertencer a um dos `tipos` do prestador |
 | registroProfissional | `{ conselho: String, numero: String, uf: String }` | CRM, CRO, CREA… opcional  |
 | contato              | contato                                            |                           |
 | endereco             | endereco                                           | consultório, oficina etc. |

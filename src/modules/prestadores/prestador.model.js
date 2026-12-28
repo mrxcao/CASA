@@ -14,6 +14,8 @@ const prestadorSchema = new mongoose.Schema(
       },
     },
     empresa: { type: mongoose.Schema.Types.ObjectId, ref: 'Empresa' },
+    // Cada uma precisa pertencer a um dos tipos do prestador (conferido no service).
+    especialidades: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Especialidade' }],
     registroProfissional: {
       conselho: { type: String, trim: true },
       numero: { type: String, trim: true },

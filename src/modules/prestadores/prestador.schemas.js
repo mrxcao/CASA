@@ -9,6 +9,8 @@ const base = z
     tipos: z.array(idZod).min(1, 'Informe ao menos um tipo').max(10),
     // null na atualização remove o vínculo.
     empresa: idZod.nullable().optional(),
+    // Conferido no service: cada uma precisa pertencer a um dos tipos. [] remove todas.
+    especialidades: z.array(idZod).max(20).optional(),
     registroProfissional: z
       .object({
         conselho: z.string().trim().max(20).optional(),
