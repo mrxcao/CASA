@@ -16,7 +16,7 @@
 
       <label class="campo largo">
         Tipo de serviço *
-        <select formControlName="tipo">
+        <select formControlName="tipo" (change)="aoMudarTipo()">
           <option value="">Selecione...</option>
           @for (t of tipos(); track t._id) {
             <option [value]="t._id">{{ t.nome }}</option>
@@ -26,6 +26,30 @@
       @if (tipos().length === 0) {
         <span class="vazio">Cadastre um tipo de prestador antes.</span>
       }
+
+      <fieldset class="campo largo">
+        <legend>Especialidades</legend>
+        <div class="checks">
+          @for (e of especialidades(); track e._id) {
+            <label class="check">
+              <input
+                type="checkbox"
+                [checked]="marcadaEspecialidade(e._id)"
+                (change)="alternarEspecialidade(e._id)"
+              />
+              {{ e.nome }}
+            </label>
+          } @empty {
+            <span class="vazio">
+              {{
+                form.controls.tipo.value
+                  ? 'Este tipo não tem especialidades cadastradas.'
+                  : 'Escolha o tipo para ver as especialidades.'
+              }}
+            </span>
+          }
+        </div>
+      </fieldset>
 
       <label class="campo">
         Empresa

@@ -11,6 +11,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { PrestadoresService } from '../prestadores.service';
+import { EspecialidadesService } from '../../especialidades/especialidades.service';
+import { Especialidade } from '../../especialidades/especialidades.model';
 import {
   Empresa,
   Prestador,
@@ -31,6 +33,7 @@ type TelefoneForm = FormGroup<{ tipo: FormControl<TipoTelefone>; numero: FormCon
 export class PrestadorFormComponent {
   private readonly fb = inject(FormBuilder);
   private readonly servico = inject(PrestadoresService);
+  private readonly especialidadesServico = inject(EspecialidadesService);
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
 
@@ -38,6 +41,8 @@ export class PrestadorFormComponent {
   readonly editando = this.idEdicao !== null;
 
   readonly tipos = signal<TipoPrestador[]>([]);
+  // Especialidades do tipo escolhido. Um prestador pode ter N delas.
+  readonly especialidades = signal<Especialidade[]>([]);
   readonly empresas = signal<Empresa[]>([]);
   readonly carregando = signal(false);
   readonly salvando = signal(false);
@@ -47,6 +52,7 @@ export class PrestadorFormComponent {
   readonly form = this.fb.nonNullable.group({
     nome: ['', [Validators.required, Validators.maxLength(150)]],
     tipo: this.fb.nonNullable.control('', Validators.required),
+    especialidades: this.fb.nonNullable.control<string[]>([]),
     empresa: [''],
     conselho: ['', Validators.maxLength(20)],
     numeroRegistro: ['', Validators.maxLength(30)],
@@ -81,6 +87,34 @@ export class PrestadorFormComponent {
 
   removerTelefone(indice: number): void {
     this.telefones.removeAt(indice);
+  }
+
+  marcadaEspecialidade(id: string): boolean {
+    return this.form.controls.especialidades.value.includes(id);
+  }
+
+  alternarEspecialidade(id: string): void {
+    const atual = this.form.controls.especialidades.value;
+    this.form.controls.especialidades.setValue(
+      atual.includes(id) ? atual.filter((e) => e !== id) : [...atual, id],
+    );
+  }
+
+  // Trocar o tipo zera as especialidades: as antigas podem não pertencer ao novo tipo.
+  async aoMudarTipo(): Promise<void> {
+    this.form.controls.especialidades.setValue([]);
+    await this.carregarEspecialidades(this.form.controls.tipo.value);
+  }
+
+  private async carregarEspecialidades(tipo: string): Promise<void> {
+    if (!tipo) {
+      this.especialidades.set([]);
+      return;
+    }
+    const res = await firstValueFrom(
+      this.especialidadesServico.listar({ page: 1, limit: 100, q: '', ativo: true, tipo }),
+    );
+    this.especialidades.set(res.data);
   }
 
   async salvar(): Promise<void> {
@@ -127,6 +161,7 @@ export class PrestadorFormComponent {
     try {
       const p = await firstValueFrom(this.servico.buscar(id));
       this.preencher(p);
+      await this.carregarEspecialidades(p.tipos[0] ?? '');
     } catch {
       this.erro.set('Não foi possível carregar este prestador.');
     } finally {
@@ -139,6 +174,7 @@ export class PrestadorFormComponent {
       nome: p.nome,
       // A tela trabalha com uma especialidade só. Se o registro antigo tiver mais de uma, mostra a primeira.
       tipo: p.tipos[0] ?? '',
+      especialidades: p.especialidades ?? [],
       empresa: p.empresa ?? '',
       conselho: p.registroProfissional?.conselho ?? '',
       numeroRegistro: p.registroProfissional?.numero ?? '',
@@ -173,6 +209,7 @@ export class PrestadorFormComponent {
     return {
       nome: v.nome.trim(),
       tipos: [v.tipo],
+      especialidades: v.especialidades,
       empresa: v.empresa || null,
       registroProfissional: {
         conselho: texto(v.conselho),

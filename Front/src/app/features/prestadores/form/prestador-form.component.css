@@ -46,6 +46,19 @@ form {
   grid-column: 1 / -1;
 }
 
+fieldset {
+  border: 1px solid var(--cor-borda);
+  border-radius: 6px;
+  padding: 8px 12px;
+  grid-column: 1 / -1;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .check {
   display: flex;
   gap: 6px;

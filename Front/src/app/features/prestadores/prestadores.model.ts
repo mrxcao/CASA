@@ -37,6 +37,7 @@ export interface Prestador {
   registroProfissional?: RegistroProfissional;
   contato?: Contato;
   endereco?: Endereco;
+  especialidades?: string[];
   nota?: number;
   observacoes?: string;
   ativo: boolean;

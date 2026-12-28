@@ -22,6 +22,7 @@ export class ShellComponent {
     { rotulo: 'Dashboard', caminho: '/' },
     { rotulo: 'Prestadores', caminho: '/prestadores' },
     { rotulo: 'Tipos de prestador', caminho: '/tipos-prestador' },
+    { rotulo: 'Especialidades', caminho: '/especialidades' },
     { rotulo: 'Empresas', caminho: '/empresas' },
     { rotulo: 'Lojas', caminho: '/lojas' },
     { rotulo: 'Produtos', caminho: '/produtos' },

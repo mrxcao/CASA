@@ -1,0 +1,51 @@
+<div class="cabecalho">
+  <h1>{{ editando ? 'Editar especialidade' : 'Nova especialidade' }}</h1>
+  <a routerLink="/especialidades">Voltar para a lista</a>
+</div>
+
+@if (carregando()) {
+  <p class="vazio">Carregando...</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <section class="bloco">
+      <label class="campo largo">
+        Tipo de prestador *
+        <select formControlName="tipo">
+          <option value="">Selecione...</option>
+          @for (t of tipos(); track t._id) {
+            <option [value]="t._id">{{ t.nome }}</option>
+          }
+        </select>
+      </label>
+      @if (editando) {
+        <span class="ajuda">O tipo não pode ser trocado depois de criada.</span>
+      }
+
+      <label class="campo largo">
+        Nome *
+        <input formControlName="nome" placeholder="Ex.: Oncologista, Ortodontia" />
+      </label>
+    </section>
+
+    <section class="bloco">
+      <label class="campo largo">
+        Descrição
+        <textarea formControlName="descricao" rows="3"></textarea>
+      </label>
+    </section>
+
+    @if (erro()) {
+      <p class="erro">{{ erro() }}</p>
+    }
+    @for (e of errosDeCampo(); track e.campo) {
+      <p class="erro">{{ e.campo }}: {{ e.mensagem }}</p>
+    }
+
+    <footer class="acoes">
+      <a routerLink="/especialidades">Cancelar</a>
+      <button type="submit" class="primario" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </footer>
+  </form>
+}
