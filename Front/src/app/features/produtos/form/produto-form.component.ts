@@ -1,4 +1,5 @@
 import { ImagensEditorComponent } from '../../shared/imagens/imagens-editor.component';
+import { listarTodos } from '../../shared/listar-todos';
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -101,8 +102,10 @@ export class ProdutoFormComponent {
 
   private async carregarApoio(): Promise<void> {
     const [empresas, lojas] = await Promise.all([
-      firstValueFrom(this.empresasServico.listar({ page: 1, limit: 100, q: '', ativo: true })),
-      firstValueFrom(this.lojasServico.listar({ page: 1, limit: 100, q: '', ativo: true })),
+      listarTodos((page, limit) =>
+        this.empresasServico.listar({ page, limit, q: '', ativo: true }),
+      ),
+      listarTodos((page, limit) => this.lojasServico.listar({ page, limit, q: '', ativo: true })),
     ]);
     this.empresas.set(empresas.data);
     this.lojas.set(lojas.data);

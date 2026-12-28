@@ -16,6 +16,9 @@
             <option [value]="t._id">{{ t.nome }}</option>
           }
         </select>
+        @if (form.controls.tipo.value; as id) {
+          <a class="link-item" [routerLink]="['/tipos-prestador', id]">Abrir tipo</a>
+        }
       </label>
       @if (editando) {
         <span class="ajuda">O tipo não pode ser trocado depois de criada.</span>

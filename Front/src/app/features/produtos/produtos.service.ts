@@ -38,6 +38,11 @@ export class ProdutosService {
     return this.http.patch<ProdutoDetalhe>(`${this.base}/${id}`, dados);
   }
 
+  // Volta um cadastro desativado para a lista de ativos.
+  reativar(id: string): Observable<unknown> {
+    return this.http.patch(`${this.base}/${id}`, { ativo: true });
+  }
+
   desativar(id: string): Observable<void> {
     return this.http.delete<void>(`${this.base}/${id}`);
   }

@@ -43,6 +43,8 @@
         <td class="acoes">
           @if (p.ativo) {
             <button type="button" (click)="desativar(p)">Desativar</button>
+          } @else {
+            <button type="button" (click)="reativar(p)">Reativar</button>
           }
         </td>
       </tr>

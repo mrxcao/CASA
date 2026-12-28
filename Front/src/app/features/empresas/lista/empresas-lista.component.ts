@@ -61,6 +61,15 @@ export class EmpresasListaComponent {
     }
   }
 
+  async reativar(x: { _id: string }): Promise<void> {
+    try {
+      await firstValueFrom(this.servico.reativar(x._id));
+      this.carregar();
+    } catch {
+      this.erro.set('Não foi possível reativar.');
+    }
+  }
+
   private async carregar(): Promise<void> {
     this.carregando.set(true);
     this.erro.set(null);

@@ -1,3 +1,4 @@
+import { listarTodos } from '../../shared/listar-todos';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -92,8 +93,12 @@ export class CalendarioListaComponent {
 
   private async carregarNomes(): Promise<void> {
     const [prestadores, produtos] = await Promise.all([
-      firstValueFrom(this.prestadoresServico.listar({ page: 1, limit: 100, q: '', ativo: true })),
-      firstValueFrom(this.produtosServico.listar({ page: 1, limit: 100, q: '', ativo: true })),
+      listarTodos((page, limit) =>
+        this.prestadoresServico.listar({ page, limit, q: '', ativo: true }),
+      ),
+      listarTodos((page, limit) =>
+        this.produtosServico.listar({ page, limit, q: '', ativo: true }),
+      ),
     ]);
     this.nomesPrestadores.set(
       new Map(prestadores.data.map((p: Prestador) => [p._id, p.nome] as const)),

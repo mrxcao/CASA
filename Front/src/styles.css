@@ -83,3 +83,8 @@ th.foto {
   width: 64px;
   padding-right: 0;
 }
+
+/* Link ao lado de um seletor, para abrir o formulário do item escolhido. */
+.link-item {
+  font-size: 13px;
+}

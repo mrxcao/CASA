@@ -45,6 +45,9 @@
             <option [value]="l._id">{{ l.nome }}</option>
           }
         </select>
+        @if (form.controls.loja.value; as id) {
+          <a class="link-item" [routerLink]="['/lojas', id]">Abrir loja</a>
+        }
       </label>
       <label class="campo">
         Fabricante
@@ -54,6 +57,9 @@
             <option [value]="e._id">{{ e.nome }}</option>
           }
         </select>
+        @if (form.controls.fabricante.value; as id) {
+          <a class="link-item" [routerLink]="['/empresas', id]">Abrir fabricante</a>
+        }
       </label>
       <label class="campo">
         Data da compra

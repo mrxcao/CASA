@@ -1,3 +1,4 @@
+import { listarTodos } from '../../shared/listar-todos';
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -111,9 +112,13 @@ export class CalendarioFormComponent {
 
   private async carregarApoio(): Promise<void> {
     const [prestadores, produtos, lojas] = await Promise.all([
-      firstValueFrom(this.prestadoresServico.listar({ page: 1, limit: 100, q: '', ativo: true })),
-      firstValueFrom(this.produtosServico.listar({ page: 1, limit: 100, q: '', ativo: true })),
-      firstValueFrom(this.lojasServico.listar({ page: 1, limit: 100, q: '', ativo: true })),
+      listarTodos((page, limit) =>
+        this.prestadoresServico.listar({ page, limit, q: '', ativo: true }),
+      ),
+      listarTodos((page, limit) =>
+        this.produtosServico.listar({ page, limit, q: '', ativo: true }),
+      ),
+      listarTodos((page, limit) => this.lojasServico.listar({ page, limit, q: '', ativo: true })),
     ]);
     this.prestadores.set(prestadores.data);
     this.produtos.set(produtos.data);

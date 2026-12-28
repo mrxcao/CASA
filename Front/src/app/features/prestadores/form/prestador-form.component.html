@@ -22,6 +22,9 @@
             <option [value]="t._id">{{ t.nome }}</option>
           }
         </select>
+        @if (form.controls.tipo.value; as id) {
+          <a class="link-item" [routerLink]="['/tipos-prestador', id]">Abrir tipo</a>
+        }
       </label>
       @if (tipos().length === 0) {
         <span class="vazio">Cadastre um tipo de prestador antes.</span>
@@ -59,6 +62,9 @@
             <option [value]="e._id">{{ e.nome }}</option>
           }
         </select>
+        @if (form.controls.empresa.value; as id) {
+          <a class="link-item" [routerLink]="['/empresas', id]">Abrir empresa</a>
+        }
       </label>
 
       <label class="campo">

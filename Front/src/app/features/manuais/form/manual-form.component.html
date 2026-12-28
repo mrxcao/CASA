@@ -17,6 +17,9 @@
             <option [value]="p._id">{{ p.nome }}</option>
           }
         </select>
+        @if (form.controls.produto.value; as id) {
+          <a class="link-item" [routerLink]="['/produtos', id]">Abrir produto</a>
+        }
       </label>
       <label class="campo">
         Título *

@@ -1,4 +1,5 @@
 import { ImagensEditorComponent } from '../../shared/imagens/imagens-editor.component';
+import { listarTodos } from '../../shared/listar-todos';
 import { Component, inject, signal } from '@angular/core';
 import {
   FormArray,
@@ -112,8 +113,8 @@ export class PrestadorFormComponent {
       this.especialidades.set([]);
       return;
     }
-    const res = await firstValueFrom(
-      this.especialidadesServico.listar({ page: 1, limit: 100, q: '', ativo: true, tipo }),
+    const res = await listarTodos((page, limit) =>
+      this.especialidadesServico.listar({ page, limit, q: '', ativo: true, tipo }),
     );
     this.especialidades.set(res.data);
   }

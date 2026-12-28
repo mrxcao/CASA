@@ -49,6 +49,9 @@
               <option [value]="p._id">{{ p.nome }}</option>
             }
           </select>
+          @if (form.controls.prestador.value; as id) {
+            <a class="link-item" [routerLink]="['/prestadores', id]">Abrir prestador</a>
+          }
         </label>
       } @else {
         <label class="campo">
@@ -59,6 +62,9 @@
               <option [value]="p._id">{{ p.nome }}</option>
             }
           </select>
+          @if (form.controls.produto.value; as id) {
+            <a class="link-item" [routerLink]="['/produtos', id]">Abrir produto</a>
+          }
         </label>
         <label class="campo">
           Loja
@@ -68,6 +74,9 @@
               <option [value]="l._id">{{ l.nome }}</option>
             }
           </select>
+          @if (form.controls.loja.value; as id) {
+            <a class="link-item" [routerLink]="['/lojas', id]">Abrir loja</a>
+          }
         </label>
       }
       <label class="campo">

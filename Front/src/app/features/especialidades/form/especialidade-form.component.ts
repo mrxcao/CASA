@@ -1,4 +1,5 @@
 import { ImagensEditorComponent } from '../../shared/imagens/imagens-editor.component';
+import { listarTodos } from '../../shared/listar-todos';
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -82,8 +83,8 @@ export class EspecialidadeFormComponent {
   }
 
   private async carregarTipos(): Promise<void> {
-    const res = await firstValueFrom(
-      this.tiposServico.listar({ page: 1, limit: 100, q: '', ativo: true }),
+    const res = await listarTodos((page, limit) =>
+      this.tiposServico.listar({ page, limit, q: '', ativo: true }),
     );
     this.tipos.set(res.data);
   }

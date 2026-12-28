@@ -1,4 +1,5 @@
 import { MiniaturaComponent } from '../../shared/imagens/miniatura.component';
+import { listarTodos } from '../../shared/listar-todos';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -54,8 +55,8 @@ export class ManuaisListaComponent {
   }
 
   private async carregarProdutos(): Promise<void> {
-    const res = await firstValueFrom(
-      this.produtosServico.listar({ page: 1, limit: 100, q: '', ativo: true }),
+    const res = await listarTodos((page, limit) =>
+      this.produtosServico.listar({ page, limit, q: '', ativo: true }),
     );
     this.nomesProdutos.set(new Map(res.data.map((p: ProdutoDetalhe) => [p._id, p.nome] as const)));
   }

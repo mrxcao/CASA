@@ -1,4 +1,5 @@
 import { MiniaturaComponent } from '../../shared/imagens/miniatura.component';
+import { listarTodos } from '../../shared/listar-todos';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -71,10 +72,19 @@ export class EspecialidadesListaComponent {
   }
 
   private async carregarTipos(): Promise<void> {
-    const res = await firstValueFrom(
-      this.tiposServico.listar({ page: 1, limit: 100, q: '', ativo: true }),
+    const res = await listarTodos((page, limit) =>
+      this.tiposServico.listar({ page, limit, q: '', ativo: true }),
     );
     this.tipos.set(res.data);
+  }
+
+  async reativar(x: { _id: string }): Promise<void> {
+    try {
+      await firstValueFrom(this.servico.reativar(x._id));
+      this.carregar();
+    } catch {
+      this.erro.set('Não foi possível reativar.');
+    }
   }
 
   private async carregar(): Promise<void> {
