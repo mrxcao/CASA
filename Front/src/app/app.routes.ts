@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { LoginComponent } from './features/login/login.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
-import { EmBreveComponent } from './features/em-breve/em-breve.component';
 import { ShellComponent } from './layout/shell.component';
 import { PrestadoresListaComponent } from './features/prestadores/lista/prestadores-lista.component';
 import { PrestadorFormComponent } from './features/prestadores/form/prestador-form.component';
