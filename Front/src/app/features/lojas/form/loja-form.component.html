@@ -1,0 +1,109 @@
+<div class="cabecalho">
+  <h1>{{ editando ? 'Editar loja' : 'Nova loja' }}</h1>
+  <a routerLink="/lojas">Voltar para a lista</a>
+</div>
+
+@if (carregando()) {
+  <p class="vazio">Carregando...</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <section class="bloco">
+      <h2>Identificação</h2>
+      <label class="campo largo">
+        Nome *
+        <input formControlName="nome" />
+      </label>
+      <label class="check">
+        <input type="checkbox" formControlName="online" />
+        Loja online (sem endereço físico)
+      </label>
+      <label class="campo">
+        CNPJ (só números)
+        <input formControlName="cnpj" maxlength="14" placeholder="14 dígitos, opcional" />
+      </label>
+    </section>
+
+    <section class="bloco">
+      <h2>Contato</h2>
+      <div class="telefones">
+        @for (g of telefones.controls; track $index; let i = $index) {
+          <div class="telefone" [formGroup]="g">
+            <select formControlName="tipo">
+              <option value="celular">Celular</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="fixo">Fixo</option>
+              <option value="comercial">Comercial</option>
+            </select>
+            <input formControlName="numero" placeholder="+5519999999999" />
+            <button type="button" (click)="removerTelefone(i)">Remover</button>
+          </div>
+        }
+        <button type="button" (click)="adicionarTelefone()">Adicionar telefone</button>
+      </div>
+      <label class="campo">
+        E-mail
+        <input formControlName="email" type="email" />
+      </label>
+      <label class="campo">
+        Site
+        <input formControlName="site" placeholder="https://..." />
+      </label>
+      <label class="campo">
+        Instagram
+        <input formControlName="instagram" />
+      </label>
+    </section>
+
+    <section class="bloco">
+      <h2>Endereço</h2>
+      <p class="ajuda">Loja física precisa de cidade.</p>
+      <label class="campo">
+        CEP
+        <input formControlName="cep" maxlength="8" placeholder="só números" />
+      </label>
+      <label class="campo largo">
+        Logradouro
+        <input formControlName="logradouro" />
+      </label>
+      <label class="campo">
+        Número
+        <input formControlName="numero" />
+      </label>
+      <label class="campo">
+        Complemento
+        <input formControlName="complemento" />
+      </label>
+      <label class="campo">
+        Bairro
+        <input formControlName="bairro" />
+      </label>
+      <label class="campo">
+        Cidade
+        <input formControlName="cidade" />
+      </label>
+      <label class="campo">
+        UF
+        <input formControlName="uf" maxlength="2" />
+      </label>
+    </section>
+
+    <section class="bloco">
+      <h2>Observações</h2>
+      <textarea formControlName="observacoes" rows="4"></textarea>
+    </section>
+
+    @if (erro()) {
+      <p class="erro">{{ erro() }}</p>
+    }
+    @for (e of errosDeCampo(); track e.campo) {
+      <p class="erro">{{ e.campo }}: {{ e.mensagem }}</p>
+    }
+
+    <footer class="acoes">
+      <a routerLink="/lojas">Cancelar</a>
+      <button type="submit" class="primario" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </footer>
+  </form>
+}

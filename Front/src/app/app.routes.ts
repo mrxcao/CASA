@@ -11,6 +11,8 @@ import { TipoPrestadorFormComponent } from './features/tipos-prestador/form/tipo
 import { EspecialidadesListaComponent } from './features/especialidades/lista/especialidades-lista.component';
 import { EmpresasListaComponent } from './features/empresas/lista/empresas-lista.component';
 import { EmpresaFormComponent } from './features/empresas/form/empresa-form.component';
+import { LojasListaComponent } from './features/lojas/lista/lojas-lista.component';
+import { LojaFormComponent } from './features/lojas/form/loja-form.component';
 import { EspecialidadeFormComponent } from './features/especialidades/form/especialidade-form.component';
 
 // Tudo depois do login fica dentro do layout com menu. Sem token, vai para /login.
@@ -34,7 +36,9 @@ export const routes: Routes = [
       { path: 'empresas', component: EmpresasListaComponent },
       { path: 'empresas/novo', component: EmpresaFormComponent },
       { path: 'empresas/:id', component: EmpresaFormComponent },
-      { path: 'lojas', component: EmBreveComponent, data: { titulo: 'Lojas' } },
+      { path: 'lojas', component: LojasListaComponent },
+      { path: 'lojas/novo', component: LojaFormComponent },
+      { path: 'lojas/:id', component: LojaFormComponent },
       { path: 'produtos', component: EmBreveComponent, data: { titulo: 'Produtos' } },
       { path: 'calendario', component: EmBreveComponent, data: { titulo: 'Calendário' } },
       { path: 'manuais', component: EmBreveComponent, data: { titulo: 'Manuais' } },
