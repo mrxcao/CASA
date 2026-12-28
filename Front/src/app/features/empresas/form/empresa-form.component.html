@@ -111,6 +111,17 @@
       <p class="ajuda">Salve o cadastro para enviar imagens.</p>
     }
 
+    @if (idEdicao) {
+      <section class="bloco">
+        <h2>Pessoas desta empresa</h2>
+        @for (p of pessoas(); track p._id) {
+          <a class="pessoa" [routerLink]="['/prestadores', p._id]">{{ p.nome }}</a>
+        } @empty {
+          <span class="vazio">Nenhum prestador vinculado a esta empresa.</span>
+        }
+      </section>
+    }
+
     @if (erro()) {
       <p class="erro">{{ erro() }}</p>
     }

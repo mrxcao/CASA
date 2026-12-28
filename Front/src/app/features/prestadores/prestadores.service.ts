@@ -9,6 +9,7 @@ export interface FiltrosPrestador {
   limit: number;
   q: string;
   ativo: boolean;
+  empresa?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -22,6 +23,7 @@ export class PrestadoresService {
       .set('limit', f.limit)
       .set('ativo', String(f.ativo));
     if (f.q.trim()) params = params.set('q', f.q.trim());
+    if (f.empresa) params = params.set('empresa', f.empresa);
     return this.http.get<Paginado<Prestador>>(this.base, { params });
   }
 

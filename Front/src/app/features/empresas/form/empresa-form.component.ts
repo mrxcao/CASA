@@ -1,4 +1,7 @@
 import { ImagensEditorComponent } from '../../shared/imagens/imagens-editor.component';
+import { PrestadoresService } from '../../prestadores/prestadores.service';
+import { Prestador } from '../../prestadores/prestadores.model';
+import { listarTodos } from '../../shared/listar-todos';
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -23,6 +26,7 @@ import {
 export class EmpresaFormComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly servico = inject(EmpresasService);
+  private readonly prestadoresServico = inject(PrestadoresService);
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
 
@@ -30,6 +34,8 @@ export class EmpresaFormComponent {
   readonly editando = this.idEdicao !== null;
   readonly papeis = Object.entries(ROTULO_PAPEL) as [PapelEmpresa, string][];
 
+  // Pessoas (prestadores) vinculadas a esta empresa.
+  readonly pessoas = signal<Prestador[]>([]);
   readonly carregando = signal(false);
   readonly salvando = signal(false);
   readonly erro = signal<string | null>(null);
@@ -55,7 +61,10 @@ export class EmpresaFormComponent {
   });
 
   constructor() {
-    if (this.editando) this.carregarEmpresa(this.idEdicao as string);
+    if (this.editando) {
+      this.carregarEmpresa(this.idEdicao as string);
+      this.carregarPessoas(this.idEdicao as string);
+    }
   }
 
   get telefones(): FormArray<TelefoneForm> {
@@ -129,6 +138,17 @@ export class EmpresaFormComponent {
       },
       observacoes: texto(v.observacoes),
     };
+  }
+
+  private async carregarPessoas(empresaId: string): Promise<void> {
+    try {
+      const res = await listarTodos((page, limit) =>
+        this.prestadoresServico.listar({ page, limit, q: '', ativo: true, empresa: empresaId }),
+      );
+      this.pessoas.set(res.data.sort((a, b) => a.nome.localeCompare(b.nome)));
+    } catch {
+      this.erro.set('Não foi possível carregar as pessoas desta empresa.');
+    }
   }
 
   private async carregarEmpresa(id: string): Promise<void> {

@@ -120,3 +120,8 @@ textarea {
   border-color: var(--cor-destaque);
   color: var(--cor-destaque-texto);
 }
+
+.pessoa {
+  display: block;
+  padding: 4px 0;
+}
