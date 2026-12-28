@@ -13,6 +13,7 @@ import * as tipos from '../src/modules/tiposPrestador/tipoPrestador.service.js';
 import * as empresas from '../src/modules/empresas/empresa.service.js';
 import * as lojas from '../src/modules/lojas/loja.service.js';
 import * as prestadores from '../src/modules/prestadores/prestador.service.js';
+import * as especialidades from '../src/modules/especialidades/especialidade.service.js';
 import * as produtos from '../src/modules/produtos/produto.service.js';
 import * as manuais from '../src/modules/manuais/manual.service.js';
 import * as calendario from '../src/modules/calendario/calendario.service.js';
@@ -20,6 +21,7 @@ import { TipoPrestador } from '../src/modules/tiposPrestador/tipoPrestador.model
 import { Empresa } from '../src/modules/empresas/empresa.model.js';
 import { Loja } from '../src/modules/lojas/loja.model.js';
 import { Prestador } from '../src/modules/prestadores/prestador.model.js';
+import { Especialidade } from '../src/modules/especialidades/especialidade.model.js';
 import { Produto } from '../src/modules/produtos/produto.model.js';
 import { Manual } from '../src/modules/manuais/manual.model.js';
 import { Calendario } from '../src/modules/calendario/calendario.model.js';
@@ -49,6 +51,7 @@ async function limpar() {
     [Manual, 'titulo'],
     [Produto, 'nome'],
     [Prestador, 'nome'],
+    [Especialidade, 'nome'],
     [Loja, 'nome'],
     [Empresa, 'nome'],
     [TipoPrestador, 'nome'],
@@ -70,6 +73,39 @@ async function criarExemplos() {
     descricao: 'Instalações e reparos elétricos.',
   });
   const tipoDentista = await tipos.criar({ nome: `${P}Dentista`, atendeNaCasa: false });
+  const tipoMedico = await tipos.criar({ nome: `${P}Médico`, atendeNaCasa: false });
+
+  // Especialidades pertencem a um tipo (Médico → Oncologista). Um prestador pode ter várias.
+  const oncologista = await especialidades.criar({
+    nome: `${P}Oncologista`,
+    tipo: String(tipoMedico._id),
+  });
+  const cardiologista = await especialidades.criar({
+    nome: `${P}Cardiologista`,
+    tipo: String(tipoMedico._id),
+  });
+  const clinico = await especialidades.criar({
+    nome: `${P}Clínico geral`,
+    tipo: String(tipoMedico._id),
+  });
+  const instalacao = await especialidades.criar({
+    nome: `${P}Instalação residencial`,
+    tipo: String(tipoEletricista._id),
+  });
+  const energiaSolar = await especialidades.criar({
+    nome: `${P}Energia solar`,
+    tipo: String(tipoEletricista._id),
+  });
+  const ortodontia = await especialidades.criar({
+    nome: `${P}Ortodontia`,
+    tipo: String(tipoDentista._id),
+  });
+  // Desativada de propósito: prestador que a usar deve receber ESPECIALIDADE_INVALIDA.
+  const endodontia = await especialidades.criar({
+    nome: `${P}Endodontia (desativada)`,
+    tipo: String(tipoDentista._id),
+  });
+  await especialidades.desativar(String(endodontia._id));
 
   const fabricante = await empresas.criar({
     nome: `${P}Fabricante Inversor X`,
@@ -103,6 +139,7 @@ async function criarExemplos() {
   const carlos = await prestadores.criar({
     nome: `${P}Carlos Eletricista`,
     tipos: [String(tipoEletricista._id)],
+    especialidades: [String(instalacao._id), String(energiaSolar._id)],
     empresa: String(eletrica._id),
     contato: { telefones: [{ tipo: 'whatsapp', numero: '+5519999999999' }] },
     endereco: { cidade: 'Campinas', uf: 'SP' },
@@ -112,8 +149,22 @@ async function criarExemplos() {
   const ana = await prestadores.criar({
     nome: `${P}Dra. Ana Dentista`,
     tipos: [String(tipoDentista._id)],
+    especialidades: [String(ortodontia._id)],
     registroProfissional: { conselho: 'CRO', numero: '12345', uf: 'SP' },
     nota: 4,
+  });
+  // Dois médicos: um com N especialidades, outro sem nenhuma (o campo é opcional).
+  await prestadores.criar({
+    nome: `${P}Dr. Paulo Médico`,
+    tipos: [String(tipoMedico._id)],
+    especialidades: [String(oncologista._id), String(cardiologista._id)],
+    registroProfissional: { conselho: 'CRM', numero: '54321', uf: 'SP' },
+  });
+  await prestadores.criar({
+    nome: `${P}Dra. Lúcia Clínica`,
+    tipos: [String(tipoMedico._id)],
+    especialidades: [String(clinico._id)],
+    registroProfissional: { conselho: 'CRM', numero: '99887', uf: 'SP' },
   });
 
   const geladeira = await produtos.criar({
@@ -207,6 +258,7 @@ async function resumo() {
     tiposPrestador: await contar(TipoPrestador),
     empresas: await contar(Empresa),
     lojas: await contar(Loja),
+    especialidades: await contar(Especialidade),
     prestadores: await contar(Prestador),
     produtos: await contar(Produto),
     manuais: manuaisComItens.map((m) => ({
