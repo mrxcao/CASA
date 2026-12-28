@@ -1,3 +1,4 @@
+import { ImagensEditorComponent } from '../../shared/imagens/imagens-editor.component';
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -8,7 +9,7 @@ import { TipoPrestadorEntrada } from '../tipos-prestador.model';
 
 @Component({
   selector: 'app-tipo-prestador-form',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ImagensEditorComponent],
   templateUrl: './tipo-prestador-form.component.html',
   styleUrl: './tipo-prestador-form.component.css',
 })

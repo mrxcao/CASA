@@ -1,3 +1,4 @@
+import { MiniaturaComponent } from '../../shared/imagens/miniatura.component';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -11,7 +12,7 @@ const LIMITE = 20;
 
 @Component({
   selector: 'app-especialidades-lista',
-  imports: [FormsModule, RouterLink],
+  imports: [MiniaturaComponent, FormsModule, RouterLink],
   templateUrl: './especialidades-lista.component.html',
   styleUrl: './especialidades-lista.component.css',
 })

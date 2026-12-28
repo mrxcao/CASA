@@ -1,3 +1,4 @@
+import { ImagensEditorComponent } from '../../shared/imagens/imagens-editor.component';
 import { Component, inject, signal } from '@angular/core';
 import {
   FormArray,
@@ -26,7 +27,7 @@ type TelefoneForm = FormGroup<{ tipo: FormControl<TipoTelefone>; numero: FormCon
 
 @Component({
   selector: 'app-prestador-form',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ImagensEditorComponent],
   templateUrl: './prestador-form.component.html',
   styleUrl: './prestador-form.component.css',
 })

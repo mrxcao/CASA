@@ -1,3 +1,4 @@
+import { ImagemArquivo } from '../shared/imagens/imagens.model';
 // Formato que a API devolve para manuais (ver openapi.json).
 export type TipoItemManual = 'texto' | 'pdf' | 'imagem' | 'video' | 'link';
 
@@ -21,6 +22,7 @@ export interface ManualDetalhe {
   produto: string;
   titulo: string;
   conteudo: ItemManual[];
+  imagens?: ImagemArquivo[];
 }
 
 export interface ManualEntrada {

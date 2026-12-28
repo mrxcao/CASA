@@ -1,3 +1,4 @@
+import { ImagensEditorComponent } from '../../shared/imagens/imagens-editor.component';
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -13,7 +14,7 @@ type TipoArquivo = Exclude<TipoItemManual, 'texto' | 'link'>;
 
 @Component({
   selector: 'app-manual-form',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ImagensEditorComponent],
   templateUrl: './manual-form.component.html',
   styleUrl: './manual-form.component.css',
 })

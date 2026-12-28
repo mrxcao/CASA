@@ -1,3 +1,4 @@
+import { MiniaturaComponent } from '../../shared/imagens/miniatura.component';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -9,7 +10,7 @@ const LIMITE = 20;
 
 @Component({
   selector: 'app-tipos-prestador-lista',
-  imports: [FormsModule, RouterLink],
+  imports: [MiniaturaComponent, FormsModule, RouterLink],
   templateUrl: './tipos-prestador-lista.component.html',
   styleUrl: './tipos-prestador-lista.component.css',
 })

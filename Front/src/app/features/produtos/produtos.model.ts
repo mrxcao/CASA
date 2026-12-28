@@ -1,3 +1,4 @@
+import { ImagemArquivo } from '../shared/imagens/imagens.model';
 // Formato que a API devolve para produtos (ver openapi.json).
 export interface ProdutoDetalhe {
   _id: string;
@@ -14,6 +15,7 @@ export interface ProdutoDetalhe {
   comodo?: string;
   observacoes?: string;
   ativo: boolean;
+  imagens?: ImagemArquivo[];
 }
 
 // Corpo enviado. null remove o vínculo ou o valor na atualização.

@@ -1,3 +1,4 @@
+import { ImagensEditorComponent } from '../../shared/imagens/imagens-editor.component';
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -15,7 +16,7 @@ import {
 
 @Component({
   selector: 'app-loja-form',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ImagensEditorComponent],
   templateUrl: './loja-form.component.html',
   styleUrl: './loja-form.component.css',
 })

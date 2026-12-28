@@ -1,0 +1,61 @@
+:host {
+  display: block;
+  grid-column: 1 / -1;
+}
+
+h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.ajuda,
+.vazio {
+  color: var(--cor-texto-suave);
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+
+.grade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+figure {
+  margin: 0;
+  width: 120px;
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  text-align: center;
+}
+
+figcaption {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--cor-texto-suave);
+}
+
+figure img {
+  width: 120px;
+  height: 90px;
+}
+
+.envio {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* A regra global de input ocupa a largura toda; o seletor de arquivo precisa do tamanho natural. */
+.envio input[type='file'] {
+  width: auto;
+}
+
+.erro {
+  color: var(--cor-erro);
+  margin: 8px 0 0;
+}

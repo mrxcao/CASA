@@ -25,6 +25,7 @@
 <table>
   <thead>
     <tr>
+      <th class="foto"></th>
       <th>Nome</th>
       <th>Tipo</th>
       <th></th>
@@ -33,6 +34,12 @@
   <tbody>
     @for (e of itens(); track e._id) {
       <tr [class.inativo]="!e.ativo">
+        <td class="foto">
+          @let primeira = e.imagens?.[0];
+          @if (primeira) {
+            <app-miniatura [chave]="primeira.chave" [alt]="e.nome" />
+          }
+        </td>
         <td>
           <a [routerLink]="['/especialidades', e._id]">{{ e.nome }}</a>
         </td>
@@ -46,7 +53,7 @@
     } @empty {
       @if (!carregando()) {
         <tr>
-          <td colspan="3" class="vazio">Nenhuma especialidade encontrada.</td>
+          <td colspan="4" class="vazio">Nenhuma especialidade encontrada.</td>
         </tr>
       }
     }

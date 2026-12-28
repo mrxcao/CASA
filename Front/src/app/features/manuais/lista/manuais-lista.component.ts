@@ -1,3 +1,4 @@
+import { MiniaturaComponent } from '../../shared/imagens/miniatura.component';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -10,7 +11,7 @@ const LIMITE = 20;
 
 @Component({
   selector: 'app-manuais-lista',
-  imports: [RouterLink],
+  imports: [MiniaturaComponent, RouterLink],
   templateUrl: './manuais-lista.component.html',
   styleUrl: './manuais-lista.component.css',
 })

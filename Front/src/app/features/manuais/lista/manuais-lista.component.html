@@ -10,6 +10,7 @@
 <table>
   <thead>
     <tr>
+      <th class="foto"></th>
       <th>Título</th>
       <th>Produto</th>
       <th>Itens</th>
@@ -19,6 +20,12 @@
   <tbody>
     @for (m of itens(); track m._id) {
       <tr>
+        <td class="foto">
+          @let primeira = m.imagens?.[0];
+          @if (primeira) {
+            <app-miniatura [chave]="primeira.chave" [alt]="m.titulo" />
+          }
+        </td>
         <td>
           <a [routerLink]="['/manuais', m._id]">{{ m.titulo }}</a>
         </td>
@@ -31,7 +38,7 @@
     } @empty {
       @if (!carregando()) {
         <tr>
-          <td colspan="4" class="vazio">Nenhum manual cadastrado.</td>
+          <td colspan="5" class="vazio">Nenhum manual cadastrado.</td>
         </tr>
       }
     }

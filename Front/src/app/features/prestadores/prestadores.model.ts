@@ -1,3 +1,4 @@
+import { ImagemArquivo } from '../shared/imagens/imagens.model';
 // Formatos que a API devolve (ver openapi.json). Ids chegam como texto.
 export type TipoTelefone = 'celular' | 'fixo' | 'whatsapp' | 'comercial';
 
@@ -41,6 +42,7 @@ export interface Prestador {
   nota?: number;
   observacoes?: string;
   ativo: boolean;
+  imagens?: ImagemArquivo[];
 }
 
 export interface TipoPrestador {

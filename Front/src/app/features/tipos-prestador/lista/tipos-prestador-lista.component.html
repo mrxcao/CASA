@@ -19,6 +19,7 @@
 <table>
   <thead>
     <tr>
+      <th class="foto"></th>
       <th>Nome</th>
       <th>Atende na casa</th>
       <th></th>
@@ -27,6 +28,12 @@
   <tbody>
     @for (t of itens(); track t._id) {
       <tr [class.inativo]="!t.ativo">
+        <td class="foto">
+          @let primeira = t.imagens?.[0];
+          @if (primeira) {
+            <app-miniatura [chave]="primeira.chave" [alt]="t.nome" />
+          }
+        </td>
         <td>
           <a [routerLink]="['/tipos-prestador', t._id]">{{ t.nome }}</a>
         </td>
@@ -40,7 +47,7 @@
     } @empty {
       @if (!carregando()) {
         <tr>
-          <td colspan="3" class="vazio">Nenhum tipo encontrado.</td>
+          <td colspan="4" class="vazio">Nenhum tipo encontrado.</td>
         </tr>
       }
     }

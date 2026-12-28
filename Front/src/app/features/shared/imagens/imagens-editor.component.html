@@ -1,0 +1,32 @@
+<h2>Imagens</h2>
+<p class="ajuda">Até {{ limite }} por registro. Formatos: jpeg, png, webp ou heic.</p>
+
+<div class="grade">
+  @for (img of imagens(); track img.chave) {
+    <figure>
+      <app-miniatura [chave]="img.chave" [alt]="img.nomeOriginal" />
+      <figcaption>{{ img.nomeOriginal }}</figcaption>
+      <button type="button" (click)="remover(img)" [disabled]="ocupado()">Remover</button>
+    </figure>
+  } @empty {
+    <span class="vazio">Nenhuma imagem ainda.</span>
+  }
+</div>
+
+@if (imagens().length < limite) {
+  <div class="envio">
+    <input
+      type="file"
+      [id]="idInput()"
+      accept="image/jpeg,image/png,image/webp,image/heic"
+      (change)="escolhido($event)"
+    />
+    <button type="button" (click)="enviar()" [disabled]="ocupado() || !arquivo">
+      {{ ocupado() ? 'Enviando...' : 'Enviar imagem' }}
+    </button>
+  </div>
+}
+
+@if (erro()) {
+  <p class="erro">{{ erro() }}</p>
+}

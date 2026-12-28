@@ -76,3 +76,10 @@ input {
 a {
   color: var(--cor-destaque);
 }
+
+/* Coluna da miniatura nas listas. */
+td.foto,
+th.foto {
+  width: 64px;
+  padding-right: 0;
+}

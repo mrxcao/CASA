@@ -75,6 +75,14 @@
       <p class="ajuda">Nota fiscal e fotos são anexados em uma próxima etapa.</p>
     </section>
 
+    @if (idEdicao; as id) {
+      <section class="bloco">
+        <app-imagens-editor base="/api/v1/produtos" [id]="id" />
+      </section>
+    } @else {
+      <p class="ajuda">Salve o cadastro para enviar imagens.</p>
+    }
+
     @if (erro()) {
       <p class="erro">{{ erro() }}</p>
     }

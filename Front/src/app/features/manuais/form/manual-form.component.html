@@ -100,7 +100,9 @@
       @if (erroConteudo()) {
         <p class="erro">{{ erroConteudo() }}</p>
       }
-      <p class="ajuda">Imagens de capa ainda não entram por esta tela.</p>
+      <section class="bloco">
+        <app-imagens-editor base="/api/v1/manuais" [id]="idEdicao!" />
+      </section>
     </section>
   }
 }
