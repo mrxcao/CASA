@@ -1,0 +1,68 @@
+<div class="cabecalho">
+  <h1>Calendário</h1>
+  <a class="botao primario" routerLink="/calendario/novo">Novo registro</a>
+</div>
+
+<div class="navegacao">
+  <button type="button" (click)="mesAnterior()">← Mês anterior</button>
+  <strong class="mes">{{ rotuloMes() }}</strong>
+  <button type="button" (click)="mesSeguinte()">Próximo mês →</button>
+  <select name="tipo" [(ngModel)]="tipoFiltro" (ngModelChange)="filtrarPorTipo()">
+    <option value="">Visitas e compras</option>
+    <option value="visita">Só visitas</option>
+    <option value="compra">Só compras</option>
+  </select>
+</div>
+
+@if (erro()) {
+  <p class="erro">{{ erro() }}</p>
+}
+
+<table>
+  <thead>
+    <tr>
+      <th>Entrada</th>
+      <th>Tipo</th>
+      <th>Título</th>
+      <th>Prestador / produto</th>
+      <th>Situação</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (a of itens(); track a._id) {
+      <tr>
+        <td>
+          <a [routerLink]="['/calendario', a._id]">{{ formatar(a.entrada) }}</a>
+        </td>
+        <td>{{ a.tipo === 'visita' ? 'Visita' : 'Compra' }}</td>
+        <td>{{ a.titulo ?? '—' }}</td>
+        <td>{{ quemOuO(a) }}</td>
+        <td>{{ rotuloStatus(a.status) }}</td>
+        <td class="acoes">
+          <button type="button" (click)="remover(a)">Excluir</button>
+        </td>
+      </tr>
+    } @empty {
+      @if (!carregando()) {
+        <tr>
+          <td colspan="6" class="vazio">Nenhum registro neste mês.</td>
+        </tr>
+      }
+    }
+  </tbody>
+</table>
+
+<footer class="paginacao">
+  <button type="button" (click)="irParaPagina(page() - 1)" [disabled]="page() <= 1 || carregando()">
+    Anterior
+  </button>
+  <span>Página {{ page() }} de {{ paginas() }} ({{ total() }} no total)</span>
+  <button
+    type="button"
+    (click)="irParaPagina(page() + 1)"
+    [disabled]="page() >= paginas() || carregando()"
+  >
+    Próxima
+  </button>
+</footer>

@@ -1,0 +1,97 @@
+<div class="cabecalho">
+  <h1>{{ editando ? 'Editar registro' : 'Novo registro' }}</h1>
+  <a routerLink="/calendario">Voltar para o calendário</a>
+</div>
+
+@if (carregando()) {
+  <p class="vazio">Carregando...</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <section class="bloco">
+      <h2>Quando e o quê</h2>
+      <label class="campo">
+        Tipo *
+        <select formControlName="tipo">
+          <option value="visita">Visita de prestador</option>
+          <option value="compra">Compra</option>
+        </select>
+      </label>
+      <label class="campo">
+        Situação
+        <select formControlName="status">
+          @for (s of rotulosStatus; track s[0]) {
+            <option [value]="s[0]">{{ s[1] }}</option>
+          }
+        </select>
+      </label>
+      <label class="campo">
+        Entrada *
+        <input type="datetime-local" formControlName="entrada" />
+      </label>
+      <label class="campo">
+        Saída
+        <input type="datetime-local" formControlName="saida" />
+      </label>
+      <label class="campo largo">
+        Título
+        <input formControlName="titulo" placeholder="Ex.: Troca de disjuntor" />
+      </label>
+    </section>
+
+    <section class="bloco">
+      <h2>{{ ehVisita ? 'Prestador' : 'Compra' }}</h2>
+      @if (ehVisita) {
+        <label class="campo largo">
+          Prestador *
+          <select formControlName="prestador">
+            <option value="">Selecione...</option>
+            @for (p of prestadores(); track p._id) {
+              <option [value]="p._id">{{ p.nome }}</option>
+            }
+          </select>
+        </label>
+      } @else {
+        <label class="campo">
+          Produto *
+          <select formControlName="produto">
+            <option value="">Selecione...</option>
+            @for (p of produtos(); track p._id) {
+              <option [value]="p._id">{{ p.nome }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          Loja
+          <select formControlName="loja">
+            <option value="">Não informada</option>
+            @for (l of lojas(); track l._id) {
+              <option [value]="l._id">{{ l.nome }}</option>
+            }
+          </select>
+        </label>
+      }
+      <label class="campo">
+        Valor (R$)
+        <input formControlName="valor" placeholder="150,00" inputmode="decimal" />
+      </label>
+      <label class="campo largo">
+        Descrição
+        <textarea formControlName="descricao" rows="3"></textarea>
+      </label>
+    </section>
+
+    @if (erro()) {
+      <p class="erro">{{ erro() }}</p>
+    }
+    @for (e of errosDeCampo(); track e.campo) {
+      <p class="erro">{{ e.campo }}: {{ e.mensagem }}</p>
+    }
+
+    <footer class="acoes">
+      <a routerLink="/calendario">Cancelar</a>
+      <button type="submit" class="primario" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </footer>
+  </form>
+}

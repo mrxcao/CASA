@@ -26,3 +26,22 @@ export function isoParaDia(iso?: string | null): string {
   const deslocado = new Date(new Date(iso).getTime() - 3 * 60 * 60 * 1000);
   return deslocado.toISOString().slice(0, 10);
 }
+
+// ISO da API vira "YYYY-MM-DDTHH:mm" no horário do navegador (campo datetime-local).
+export function isoParaDataHoraLocal(iso?: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+// Inverso: campo datetime-local vira ISO em UTC.
+export function dataHoraLocalParaIso(valor: string): string | undefined {
+  return valor ? new Date(valor).toISOString() : undefined;
+}
+
+// Data e hora para exibição, no horário do navegador.
+export function formatarDataHora(iso?: string | null): string {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+}
