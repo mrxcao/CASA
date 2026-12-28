@@ -17,6 +17,8 @@ import { ProdutosListaComponent } from './features/produtos/lista/produtos-lista
 import { ProdutoFormComponent } from './features/produtos/form/produto-form.component';
 import { CalendarioListaComponent } from './features/calendario/lista/calendario-lista.component';
 import { CalendarioFormComponent } from './features/calendario/form/calendario-form.component';
+import { ManuaisListaComponent } from './features/manuais/lista/manuais-lista.component';
+import { ManualFormComponent } from './features/manuais/form/manual-form.component';
 import { EspecialidadeFormComponent } from './features/especialidades/form/especialidade-form.component';
 
 // Tudo depois do login fica dentro do layout com menu. Sem token, vai para /login.
@@ -49,7 +51,9 @@ export const routes: Routes = [
       { path: 'calendario', component: CalendarioListaComponent },
       { path: 'calendario/novo', component: CalendarioFormComponent },
       { path: 'calendario/:id', component: CalendarioFormComponent },
-      { path: 'manuais', component: EmBreveComponent, data: { titulo: 'Manuais' } },
+      { path: 'manuais', component: ManuaisListaComponent },
+      { path: 'manuais/novo', component: ManualFormComponent },
+      { path: 'manuais/:id', component: ManualFormComponent },
     ],
   },
   { path: '**', redirectTo: '' },

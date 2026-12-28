@@ -1,0 +1,100 @@
+<div class="cabecalho">
+  <h1>{{ editando ? 'Editar manual' : 'Novo manual' }}</h1>
+  <a routerLink="/manuais">Voltar para a lista</a>
+</div>
+
+@if (carregando()) {
+  <p class="vazio">Carregando...</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <section class="bloco">
+      <h2>Identificação</h2>
+      <label class="campo">
+        Produto *
+        <select formControlName="produto">
+          <option value="">Selecione...</option>
+          @for (p of produtos(); track p._id) {
+            <option [value]="p._id">{{ p.nome }}</option>
+          }
+        </select>
+      </label>
+      <label class="campo">
+        Título *
+        <input formControlName="titulo" placeholder="Ex.: Manual de instalação" />
+      </label>
+    </section>
+
+    @if (erro()) {
+      <p class="erro">{{ erro() }}</p>
+    }
+    @for (e of errosDeCampo(); track e.campo) {
+      <p class="erro">{{ e.campo }}: {{ e.mensagem }}</p>
+    }
+
+    <footer class="acoes">
+      <a routerLink="/manuais">Cancelar</a>
+      <button type="submit" class="primario" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : editando ? 'Salvar' : 'Criar e adicionar conteúdo' }}
+      </button>
+    </footer>
+  </form>
+
+  @if (editando && manual(); as m) {
+    <section class="bloco conteudo-bloco">
+      <h2>Conteúdo</h2>
+      <p class="ajuda">
+        Um manual pode ter texto, links e arquivos (PDF, imagem ou vídeo), em qualquer quantidade.
+      </p>
+
+      <div class="conteudo">
+        @for (item of m.conteudo; track item._id) {
+          <div class="item">
+            <div>
+              <strong>{{ rotuloItem(item) }}</strong>
+              <div>{{ resumoItem(item) }}</div>
+            </div>
+            <div class="acoes-item">
+              @if (item.arquivo) {
+                <button type="button" (click)="abrirArquivo(item)">Abrir</button>
+              }
+              <button type="button" (click)="removerItem(item)" [disabled]="enviandoItem()">
+                Remover
+              </button>
+            </div>
+          </div>
+        } @empty {
+          <span class="vazio">Nenhum conteúdo ainda.</span>
+        }
+      </div>
+
+      <form class="adicionar" [formGroup]="textoForm" (ngSubmit)="adicionarTexto()">
+        <textarea formControlName="texto" rows="3" placeholder="Instruções digitadas"></textarea>
+        <button type="submit" [disabled]="enviandoItem()">Adicionar texto</button>
+      </form>
+
+      <form class="adicionar" [formGroup]="linkForm" (ngSubmit)="adicionarLink()">
+        <input formControlName="url" placeholder="https://..." />
+        <button type="submit" [disabled]="enviandoItem()">Adicionar link</button>
+      </form>
+
+      <form class="adicionar" [formGroup]="arquivoForm" (ngSubmit)="enviarArquivo()">
+        <div class="arquivo-escolha">
+          <select formControlName="tipo">
+            <option value="pdf">PDF</option>
+            <option value="imagem">Imagem</option>
+            <option value="video">Vídeo</option>
+          </select>
+          <input type="file" (change)="arquivoEscolhido($event)" />
+        </div>
+        <button type="submit" [disabled]="enviandoItem() || !arquivoSelecionado">
+          {{ enviandoItem() ? 'Enviando...' : 'Enviar arquivo' }}
+        </button>
+      </form>
+
+      @if (erroConteudo()) {
+        <p class="erro">{{ erroConteudo() }}</p>
+      }
+      <p class="ajuda">Imagens de capa ainda não entram por esta tela.</p>
+    </section>
+  }
+}
