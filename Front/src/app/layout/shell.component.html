@@ -1,8 +1,8 @@
 <div class="casca">
   <aside class="menu">
-    <div class="marca">Casa</div>
+    <div class="marca">🏠 CASA</div>
     <nav>
-      @for (item of menu; track item.rotulo) {
+      @for (item of menuVisivel(); track item.rotulo) {
         @if (item.filhos) {
           <button
             type="button"

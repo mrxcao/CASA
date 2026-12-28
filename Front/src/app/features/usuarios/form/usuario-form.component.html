@@ -1,0 +1,59 @@
+<div class="cabecalho">
+  <h1>👤 {{ editando ? 'Editar usuário' : 'Novo usuário' }}</h1>
+  <a routerLink="/usuarios">Voltar para a lista</a>
+</div>
+
+@if (carregando()) {
+  <p class="vazio">Carregando...</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <section class="bloco">
+      <label class="campo largo">
+        Nome *
+        <input formControlName="nome" />
+      </label>
+
+      <label class="campo largo">
+        E-mail *
+        <input formControlName="email" type="email" autocomplete="off" />
+      </label>
+
+      <label class="campo largo">
+        {{ editando ? 'Nova senha' : 'Senha *' }}
+        <input formControlName="senha" type="password" autocomplete="new-password" />
+        <span class="ajuda">
+          {{
+            editando
+              ? 'Deixe em branco para manter a atual. Ao trocar, os outros acessos dele são encerrados.'
+              : 'Mínimo de 8 caracteres.'
+          }}
+        </span>
+      </label>
+
+      <label class="campo largo">
+        Papel
+        <select formControlName="papel">
+          <option value="membro">Membro</option>
+          <option value="admin">Admin</option>
+        </select>
+        @if (ehEu) {
+          <span class="ajuda">Você não pode rebaixar a própria conta.</span>
+        }
+      </label>
+    </section>
+
+    @if (erro()) {
+      <p class="erro">{{ erro() }}</p>
+    }
+    @for (e of errosDeCampo(); track e.campo) {
+      <p class="erro">{{ e.campo }}: {{ e.mensagem }}</p>
+    }
+
+    <footer class="acoes">
+      <a routerLink="/usuarios">Cancelar</a>
+      <button type="submit" class="primario" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </footer>
+  </form>
+}

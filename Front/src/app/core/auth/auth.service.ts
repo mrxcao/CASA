@@ -6,6 +6,17 @@ import { API_BASE } from '../api.config';
 
 const CHAVE_TOKEN = 'casa.token';
 
+// Lê o payload do JWT (sem validar: a API valida). Payload é { sub, jti, papel }.
+function lerPayload(token: string | null): { sub?: string; papel?: string } | null {
+  if (!token) return null;
+  try {
+    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(base64));
+  } catch {
+    return null;
+  }
+}
+
 // Login e token. O token da API não expira: fica no localStorage até o logout.
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -14,6 +25,9 @@ export class AuthService {
 
   private readonly tokenAtual = signal<string | null>(localStorage.getItem(CHAVE_TOKEN));
   readonly logado = computed(() => this.tokenAtual() !== null);
+  private readonly payload = computed(() => lerPayload(this.tokenAtual()));
+  readonly usuarioId = computed(() => this.payload()?.sub ?? null);
+  readonly ehAdmin = computed(() => this.payload()?.papel === 'admin');
 
   obterToken(): string | null {
     return this.tokenAtual();

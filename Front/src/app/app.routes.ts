@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
+import { adminGuard } from './core/auth/admin.guard';
 import { LoginComponent } from './features/login/login.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
 import { ShellComponent } from './layout/shell.component';
@@ -19,6 +20,8 @@ import { CalendarioFormComponent } from './features/calendario/form/calendario-f
 import { ManuaisListaComponent } from './features/manuais/lista/manuais-lista.component';
 import { ManualFormComponent } from './features/manuais/form/manual-form.component';
 import { EspecialidadeFormComponent } from './features/especialidades/form/especialidade-form.component';
+import { UsuariosListaComponent } from './features/usuarios/lista/usuarios-lista.component';
+import { UsuarioFormComponent } from './features/usuarios/form/usuario-form.component';
 
 // Tudo depois do login fica dentro do layout com menu. Sem token, vai para /login.
 export const routes: Routes = [
@@ -53,6 +56,9 @@ export const routes: Routes = [
       { path: 'manuais', component: ManuaisListaComponent },
       { path: 'manuais/novo', component: ManualFormComponent },
       { path: 'manuais/:id', component: ManualFormComponent },
+      { path: 'usuarios', component: UsuariosListaComponent, canActivate: [adminGuard] },
+      { path: 'usuarios/novo', component: UsuarioFormComponent, canActivate: [adminGuard] },
+      { path: 'usuarios/:id', component: UsuarioFormComponent, canActivate: [adminGuard] },
     ],
   },
   { path: '**', redirectTo: '' },

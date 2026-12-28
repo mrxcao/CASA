@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
 import { TemaService } from '../core/tema/tema.service';
@@ -8,6 +8,8 @@ interface ItemMenu {
   rotulo: string;
   caminho?: string;
   filhos?: ItemMenu[];
+  // Só aparece para admin.
+  apenasAdmin?: boolean;
 }
 
 @Component({
@@ -43,9 +45,23 @@ export class ShellComponent {
       filhos: [
         { rotulo: '📋 Tipos de prestador', caminho: '/tipos-prestador' },
         { rotulo: '🎨 Especialidades', caminho: '/especialidades' },
+        { rotulo: '👤 Usuários', caminho: '/usuarios', apenasAdmin: true },
       ],
     },
   ];
+
+  // Itens de admin somem do menu para os outros papéis (a rota também é protegida).
+  protected readonly menuVisivel = computed<ItemMenu[]>(() => {
+    const admin = this.auth.ehAdmin();
+    return this.menu
+      .filter((item) => admin || !item.apenasAdmin)
+      .map((item) =>
+        item.filhos
+          ? { ...item, filhos: item.filhos.filter((f) => admin || !f.apenasAdmin) }
+          : item,
+      )
+      .filter((item) => !item.filhos || item.filhos.length > 0);
+  });
 
   // Grupos começam fechados. Guarda só os rótulos dos grupos abertos.
   private readonly abertos = signal<ReadonlySet<string>>(new Set());
