@@ -51,7 +51,13 @@
           <div class="item">
             <div>
               <strong>{{ rotuloItem(item) }}</strong>
-              <div>{{ resumoItem(item) }}</div>
+              @if (item.tipo === 'link' && item.url) {
+                <div>
+                  <a [href]="item.url" target="_blank" rel="noopener noreferrer">{{ item.url }}</a>
+                </div>
+              } @else {
+                <div>{{ resumoItem(item) }}</div>
+              }
             </div>
             <div class="acoes-item">
               @if (item.arquivo) {
