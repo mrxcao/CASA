@@ -32,5 +32,6 @@ const prestadorSchema = new mongoose.Schema(
 );
 
 prestadorSchema.index({ tipos: 1 });
+prestadorSchema.index({ empresa: 1 });
 
 export const Prestador = mongoose.model('Prestador', prestadorSchema);

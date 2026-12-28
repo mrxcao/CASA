@@ -6,6 +6,7 @@ import { Especialidade } from '../especialidades/especialidade.model.js';
 import { TipoPrestador } from '../tiposPrestador/tipoPrestador.model.js';
 import { aplicarAlteracoes } from '../../utils/atualizacao.js';
 import { listarPaginado, listaSchema, regexSegura } from '../../utils/listagem.js';
+import { idZod } from '../../shared/schemas/identificador.js';
 import { Prestador } from './prestador.model.js';
 
 function naoEncontrado() {
@@ -49,10 +50,13 @@ async function validarVinculos(dados, atual) {
   }
 }
 
+// Além da paginação padrão, aceita ?empresa=<id> para listar as pessoas de uma empresa.
 export async function listar(query) {
-  const { page, limit, q, ativo } = listaSchema.parse(query);
+  const { empresa, ...resto } = query;
+  const { page, limit, q, ativo } = listaSchema.parse(resto);
   const filtro = { ativo };
   if (q) filtro.nome = regexSegura(q);
+  if (empresa !== undefined) filtro.empresa = idZod.parse(empresa);
   return listarPaginado(Prestador, filtro, { page, limit });
 }
 

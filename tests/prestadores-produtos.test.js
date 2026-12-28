@@ -169,3 +169,35 @@ describe('produtos', () => {
     expect(res.body.data.every((p) => /geladeira/i.test(p.nome))).toBe(true);
   });
 });
+
+describe('pessoas de uma empresa', () => {
+  it('?empresa= lista só os prestadores vinculados àquela empresa', async () => {
+    const tipoId = await criarTipo('Contador da sociedade');
+    const empresa = await api('post', '/api/v1/empresas', { nome: 'Escritório Filtro' });
+    const outra = await api('post', '/api/v1/empresas', { nome: 'Outro Escritório Filtro' });
+    await api('post', '/api/v1/prestadores', {
+      nome: 'Sócia A',
+      tipos: [tipoId],
+      empresa: empresa.body._id,
+    });
+    await api('post', '/api/v1/prestadores', {
+      nome: 'Sócio B',
+      tipos: [tipoId],
+      empresa: empresa.body._id,
+    });
+    await api('post', '/api/v1/prestadores', {
+      nome: 'Fora',
+      tipos: [tipoId],
+      empresa: outra.body._id,
+    });
+
+    const res = await api('get', `/api/v1/prestadores?empresa=${empresa.body._id}&limit=100`);
+    expect(res.status).toBe(200);
+    expect(res.body.data.map((p) => p.nome).sort()).toEqual(['Sócia A', 'Sócio B']);
+  });
+
+  it('?empresa= com id inválido devolve 400', async () => {
+    const res = await api('get', '/api/v1/prestadores?empresa=abc');
+    expect(res.status).toBe(400);
+  });
+});
