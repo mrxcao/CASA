@@ -3,17 +3,31 @@
     <div class="marca">Casa</div>
     <nav>
       @for (item of menu; track item.rotulo) {
-        @if (item.caminho) {
+        @if (item.filhos) {
+          <button
+            type="button"
+            class="grupo"
+            [attr.aria-expanded]="estaAberto(item)"
+            (click)="alternarGrupo(item)"
+          >
+            <span>{{ item.rotulo }}</span>
+            <span class="seta" aria-hidden="true">{{ estaAberto(item) ? '▾' : '▸' }}</span>
+          </button>
+          @if (estaAberto(item)) {
+            @for (filho of item.filhos; track filho.rotulo) {
+              <a class="recuo" [routerLink]="filho.caminho" routerLinkActive="ativo">
+                {{ filho.rotulo }}
+              </a>
+            }
+          }
+        } @else {
           <a
             [routerLink]="item.caminho"
             routerLinkActive="ativo"
             [routerLinkActiveOptions]="{ exact: item.caminho === '/' }"
-            [class.recuo]="item.recuo"
           >
             {{ item.rotulo }}
           </a>
-        } @else {
-          <span class="grupo">{{ item.rotulo }}</span>
         }
       }
     </nav>

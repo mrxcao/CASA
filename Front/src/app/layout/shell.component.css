@@ -36,13 +36,32 @@ nav a.recuo {
   padding-left: 24px;
 }
 
-.grupo {
+/* Título de grupo recolhível: botão sem moldura, com seta à direita. */
+nav button.grupo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--cor-texto-suave);
-  padding: 12px 10px 4px;
+  text-align: left;
+}
+
+nav button.grupo:hover {
+  background: var(--cor-fundo);
+}
+
+.seta {
+  font-size: 11px;
 }
 
 nav a.ativo {
@@ -80,7 +99,7 @@ nav a.ativo {
   nav {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   }
-  .grupo {
+  nav button.grupo {
     grid-column: 1 / -1;
   }
 }
