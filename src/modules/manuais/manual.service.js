@@ -1,4 +1,5 @@
 import { AppError } from '../../shared/errors.js';
+import { COLACAO_PT } from '../../utils/listagem.js';
 import { garantirReferencias } from '../../shared/referencias.js';
 import { storage } from '../../shared/storage/index.js';
 import { aplicarAlteracoes } from '../../utils/atualizacao.js';
@@ -15,6 +16,7 @@ export async function listar({ page, limit, produto }) {
   const [data, total] = await Promise.all([
     Manual.find(filtro)
       .sort({ titulo: 1 })
+      .collation(COLACAO_PT)
       .skip((page - 1) * limit)
       .limit(limit)
       .lean(),

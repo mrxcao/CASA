@@ -18,11 +18,15 @@ export function regexSegura(texto) {
   return new RegExp(texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
 }
 
+// Ordem de português: ignora acento e maiúscula, então "Câmera" vem antes de "Chaleira".
+export const COLACAO_PT = { locale: 'pt', strength: 1 };
+
 export async function listarPaginado(model, filtro, { page, limit }) {
   const [data, total] = await Promise.all([
     model
       .find(filtro)
       .sort({ nome: 1 })
+      .collation(COLACAO_PT)
       .skip((page - 1) * limit)
       .limit(limit)
       .lean(),
