@@ -31,11 +31,19 @@ const telefoneZod = z
   })
   .strict();
 
+// Aceita o site sem esquema (ex.: amazon.com.br) e grava com https://.
+const siteZod = z
+  .string()
+  .trim()
+  .max(200)
+  .transform((v) => (/^https?:\/\//i.test(v) ? v : `https://${v}`))
+  .pipe(z.url());
+
 export const contatoZod = z
   .object({
     telefones: z.array(telefoneZod).max(10).optional(),
     email: z.email().optional(),
-    site: z.url().optional(),
+    site: siteZod.optional(),
     instagram: z.string().trim().max(100).optional(),
   })
   .strict();

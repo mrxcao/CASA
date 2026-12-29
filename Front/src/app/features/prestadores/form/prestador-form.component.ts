@@ -61,7 +61,7 @@ export class PrestadorFormComponent {
     ufRegistro: ['', Validators.pattern(/^([A-Za-z]{2})?$/)],
     telefones: this.fb.array<TelefoneForm>([]),
     email: ['', Validators.email],
-    site: ['', Validators.pattern(/^(https?:\/\/\S+)?$/)],
+    site: ['', Validators.pattern(/^\S*$/)],
     instagram: ['', Validators.maxLength(100)],
     cep: ['', Validators.pattern(/^(\d{8})?$/)],
     logradouro: ['', Validators.maxLength(200)],

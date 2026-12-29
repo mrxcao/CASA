@@ -40,7 +40,7 @@ export class LojaFormComponent {
     cnpj: ['', Validators.pattern(/^(\d{14})?$/)],
     telefones: this.fb.array<TelefoneForm>([]),
     email: ['', Validators.email],
-    site: ['', Validators.pattern(/^(https?:\/\/\S+)?$/)],
+    site: ['', Validators.pattern(/^\S*$/)],
     instagram: ['', Validators.maxLength(100)],
     cep: ['', Validators.pattern(/^(\d{8})?$/)],
     logradouro: ['', Validators.maxLength(200)],
