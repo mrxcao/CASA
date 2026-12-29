@@ -14,7 +14,13 @@ import { EmpresaDetalhe } from '../../empresas/empresas.model';
 import { LojasService } from '../../lojas/lojas.service';
 import { LojaDetalhe } from '../../lojas/lojas.model';
 import { texto } from '../../shared/contato-forms';
-import { centavosParaReais, diaParaIso, isoParaDia, reaisParaCentavos } from '../../shared/valores';
+import {
+  PADRAO_VALOR_REAIS,
+  centavosParaReais,
+  diaParaIso,
+  isoParaDia,
+  reaisParaCentavos,
+} from '../../shared/valores';
 
 @Component({
   selector: 'app-produto-form',
@@ -55,7 +61,7 @@ export class ProdutoFormComponent {
     fabricante: [''],
     loja: [''],
     dataCompra: [''],
-    valor: ['', Validators.pattern(/^[\d.]*(,\d{1,2})?$/)],
+    valor: ['', Validators.pattern(PADRAO_VALOR_REAIS)],
     garantiaAte: [''],
     comodo: ['', Validators.maxLength(60)],
     observacoes: ['', Validators.maxLength(2000)],

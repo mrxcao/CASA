@@ -17,6 +17,7 @@ import {
   centavosParaReais,
   dataHoraLocalParaIso,
   isoParaDataHoraLocal,
+  PADRAO_VALOR_REAIS,
   reaisParaCentavos,
 } from '../../shared/valores';
 
@@ -56,7 +57,7 @@ export class CalendarioFormComponent {
     loja: [''],
     titulo: ['', Validators.maxLength(150)],
     descricao: ['', Validators.maxLength(2000)],
-    valor: ['', Validators.pattern(/^[\d.]*(,\d{1,2})?$/)],
+    valor: ['', Validators.pattern(PADRAO_VALOR_REAIS)],
     status: this.fb.control<StatusAgenda>('agendado'),
   });
 

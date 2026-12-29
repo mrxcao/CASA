@@ -1,11 +1,14 @@
 // Valores e datas do formulário. A API guarda dinheiro em centavos (inteiro) e datas em UTC.
 
-// "1.234,56" ou "1234.56" → 123456. Vazio vira undefined (campo opcional).
+// Formato aceito no campo de valor: "R$ 1.234,56", "6.661,90", "3799" ou "12,5".
+// Ponto é separador de milhar (sempre em grupos de 3) e vírgula separa os centavos.
+export const PADRAO_VALOR_REAIS = /^(R\$\s?)?(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/;
+
+// "R$ 1.234,56" ou "1.234,56" → 123456. Vazio vira undefined (campo opcional).
 export function reaisParaCentavos(texto: string): number | undefined {
-  const limpo = texto.trim();
+  const limpo = texto.replace(/R\$/gi, '').replace(/\s/g, '');
   if (!limpo) return undefined;
-  const normalizado = limpo.includes(',') ? limpo.replace(/\./g, '').replace(',', '.') : limpo;
-  const reais = Number(normalizado);
+  const reais = Number(limpo.replace(/\./g, '').replace(',', '.'));
   return Number.isFinite(reais) ? Math.round(reais * 100) : undefined;
 }
 
