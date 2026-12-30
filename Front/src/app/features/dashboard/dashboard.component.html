@@ -48,16 +48,34 @@
       @if (r.proximos.length === 0) {
         <p class="vazio">Nada agendado para os próximos 14 dias.</p>
       } @else {
-        <ul>
-          @for (e of r.proximos; track e._id) {
-            <li>
-              <span class="item-titulo">{{
-                e.titulo || (e.tipo === 'visita' ? 'Visita' : 'Compra')
-              }}</span>
-              <span class="item-meta">{{ e.entrada | date: 'dd/MM HH:mm' }}</span>
-            </li>
-          }
-        </ul>
+        <table>
+          <thead>
+            <tr>
+              <th>Início</th>
+              <th>Fim</th>
+              <th>Compromisso</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of r.proximos; track e._id) {
+              <tr>
+                <td>{{ e.entrada | date: 'dd/MM HH:mm' }}</td>
+                <td>{{ e.saida ? (e.saida | date: 'dd/MM HH:mm') : '—' }}</td>
+                <td>{{ e.titulo || nomeDoTipo(e) }}</td>
+                <td class="acoes">
+                  <button
+                    type="button"
+                    [disabled]="marcando() === e._id"
+                    (click)="marcarRealizado(e)"
+                  >
+                    Realizado
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
       }
     </section>
   </div>

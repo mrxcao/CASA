@@ -21,8 +21,9 @@ export interface GarantiaProximaVencer {
 
 export interface EventoCalendario {
   _id: string;
-  tipo: 'visita' | 'compra';
+  tipo: string;
   entrada: string;
+  saida?: string;
   titulo?: string;
   status: 'agendado' | 'realizado' | 'cancelado';
 }
@@ -33,6 +34,8 @@ export interface ResumoDashboard {
   manuais: number;
   garantias: GarantiaProximaVencer[];
   proximos: EventoCalendario[];
+  // Nome de cada tipo de calendário, pelo id (inclui desativados, para lançamentos antigos).
+  tipos: Record<string, string>;
 }
 
 const DIAS_PROXIMOS = 14;
@@ -46,22 +49,25 @@ export class DashboardService {
     const agora = new Date();
     const ate = new Date(agora.getTime() + DIAS_PROXIMOS * 24 * 60 * 60 * 1000);
 
-    const [prestadores, produtos, manuais, garantias, calendario] = await Promise.all([
-      this.total('/api/v1/prestadores'),
-      this.total('/api/v1/produtos'),
-      this.total('/api/v1/manuais'),
-      firstValueFrom(
-        this.http.get<{ data: GarantiaProximaVencer[] }>(`${API_BASE}/api/v1/produtos/garantias`),
-      ),
-      firstValueFrom(
-        this.http.get<Paginado<EventoCalendario>>(`${API_BASE}/api/v1/calendario`, {
-          params: new HttpParams()
-            .set('de', agora.toISOString())
-            .set('ate', ate.toISOString())
-            .set('limit', 100),
-        }),
-      ),
-    ]);
+    const [prestadores, produtos, manuais, garantias, calendario, tiposAtivos, tiposInativos] =
+      await Promise.all([
+        this.total('/api/v1/prestadores'),
+        this.total('/api/v1/produtos'),
+        this.total('/api/v1/manuais'),
+        firstValueFrom(
+          this.http.get<{ data: GarantiaProximaVencer[] }>(`${API_BASE}/api/v1/produtos/garantias`),
+        ),
+        firstValueFrom(
+          this.http.get<Paginado<EventoCalendario>>(`${API_BASE}/api/v1/calendario`, {
+            params: new HttpParams()
+              .set('de', agora.toISOString())
+              .set('ate', ate.toISOString())
+              .set('limit', 100),
+          }),
+        ),
+        this.tiposCalendario(true),
+        this.tiposCalendario(false),
+      ]);
 
     const proximos = calendario.data
       .filter((e) => e.status === 'agendado')
@@ -73,7 +79,22 @@ export class DashboardService {
       manuais,
       garantias: garantias.data,
       proximos,
+      tipos: Object.fromEntries(
+        [...tiposAtivos, ...tiposInativos].map((tipo) => [tipo._id, tipo.nome] as const),
+      ),
     };
+  }
+
+  private async tiposCalendario(ativo: boolean): Promise<{ _id: string; nome: string }[]> {
+    const res = await firstValueFrom(
+      this.http.get<Paginado<{ _id: string; nome: string }>>(
+        `${API_BASE}/api/v1/tipos-calendario`,
+        {
+          params: new HttpParams().set('ativo', String(ativo)).set('limit', 100),
+        },
+      ),
+    );
+    return res.data;
   }
 
   private async total(caminho: string): Promise<number> {

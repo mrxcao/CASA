@@ -70,6 +70,7 @@ export class CalendarioFormComponent {
     this.carregarApoio().then(() => {
       if (this.editando) this.carregarRegistro(this.idEdicao as string);
     });
+    if (!this.editando) this.preencherHoje();
   }
 
   // Vínculo do tipo escolhido (ou do tipo já salvo, na edição).
@@ -106,6 +107,14 @@ export class CalendarioFormComponent {
     } finally {
       this.salvando.set(false);
     }
+  }
+
+  // Cadastro novo começa no dia de hoje: 00:00 até 23:59 (horário do navegador).
+  private preencherHoje(): void {
+    const agora = new Date();
+    const p = (n: number) => String(n).padStart(2, '0');
+    const dia = `${agora.getFullYear()}-${p(agora.getMonth() + 1)}-${p(agora.getDate())}`;
+    this.form.patchValue({ entrada: `${dia}T00:00`, saida: `${dia}T23:59` });
   }
 
   // Só segue as referências do vínculo do tipo: prestador, produto e loja, cada um só quando cabe.

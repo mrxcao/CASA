@@ -36,7 +36,7 @@ export class CalendarioService {
     return this.http.post<Agenda>(this.base, dados);
   }
 
-  atualizar(id: string, dados: AgendaEntrada): Observable<Agenda> {
+  atualizar(id: string, dados: Partial<AgendaEntrada>): Observable<Agenda> {
     return this.http.patch<Agenda>(`${this.base}/${id}`, dados);
   }
 
