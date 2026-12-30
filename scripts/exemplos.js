@@ -25,6 +25,7 @@ import { Especialidade } from '../src/modules/especialidades/especialidade.model
 import { Produto } from '../src/modules/produtos/produto.model.js';
 import { Manual } from '../src/modules/manuais/manual.model.js';
 import { Calendario } from '../src/modules/calendario/calendario.model.js';
+import { TipoCalendario } from '../src/modules/tiposCalendario/tipoCalendario.model.js';
 import { jpeg, pdf, png } from '../tests/helpers/arquivos.js';
 
 const P = 'EXEMPLO - ';
@@ -220,8 +221,20 @@ async function criarExemplos() {
     temporario(pdf(4096), 'manual-inversor.pdf'),
   );
 
+  // Tipos do calendário: criados se não existirem (cadastro real, não é apagado pelo --limpar).
+  const tipoVisita = await TipoCalendario.findOneAndUpdate(
+    { nome: 'Visita de prestador' },
+    { $setOnInsert: { nome: 'Visita de prestador', vinculo: 'prestador' } },
+    { upsert: true, new: true },
+  );
+  const tipoCompra = await TipoCalendario.findOneAndUpdate(
+    { nome: 'Compra' },
+    { $setOnInsert: { nome: 'Compra', vinculo: 'produto' } },
+    { upsert: true, new: true },
+  );
+
   await calendario.criar({
-    tipo: 'visita',
+    tipo: String(tipoVisita._id),
     prestador: String(carlos._id),
     entrada: new Date('2026-12-10T13:00:00-03:00'),
     saida: new Date('2026-12-10T15:00:00-03:00'),
@@ -231,14 +244,14 @@ async function criarExemplos() {
     status: 'realizado',
   });
   await calendario.criar({
-    tipo: 'visita',
+    tipo: String(tipoVisita._id),
     prestador: String(ana._id),
     entrada: new Date('2027-01-15T09:00:00-03:00'),
     titulo: `${P}Limpeza`,
     status: 'agendado',
   });
   await calendario.criar({
-    tipo: 'compra',
+    tipo: String(tipoCompra._id),
     produto: String(inversor._id),
     loja: String(lojaOnline._id),
     entrada: new Date('2026-06-01T10:00:00Z'),

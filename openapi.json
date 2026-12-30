@@ -928,6 +928,380 @@
         }
       }
     },
+    "/api/v1/tipos-calendario": {
+      "get": {
+        "tags": [
+          "Tipos de calendário"
+        ],
+        "summary": "Lista tipo de calendário",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Busca pelo nome",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ativo",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TipoCalendario"
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "total": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tipos de calendário"
+        ],
+        "summary": "Cria tipo de calendário",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CriarTipoCalendario"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TipoCalendario"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/api/v1/tipos-calendario/{id}": {
+      "get": {
+        "tags": [
+          "Tipos de calendário"
+        ],
+        "summary": "Busca tipo de calendário por id",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TipoCalendario"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Tipos de calendário"
+        ],
+        "summary": "Atualiza tipo de calendário (parcial)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtualizarTipoCalendario"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Atualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TipoCalendario"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "409": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Tipos de calendário"
+        ],
+        "summary": "Desativa tipo de calendário (exclusão lógica)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removido"
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/api/v1/tipos-calendario/{id}/imagens": {
+      "post": {
+        "tags": [
+          "Tipos de calendário"
+        ],
+        "summary": "Envia imagem (jpeg, png, webp, heic). Máximo 10 por registro",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "arquivo": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "arquivo"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Arquivo gravado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Arquivo"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "413": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "415": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
+    "/api/v1/tipos-calendario/{id}/imagens/{chave}": {
+      "delete": {
+        "tags": [
+          "Tipos de calendário"
+        ],
+        "summary": "Remove imagem e o arquivo do disco",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            }
+          },
+          {
+            "name": "chave",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removido"
+          },
+          "401": {
+            "$ref": "#/components/responses/Erro"
+          },
+          "404": {
+            "$ref": "#/components/responses/Erro"
+          }
+        }
+      }
+    },
     "/api/v1/especialidades": {
       "get": {
         "tags": [
@@ -3016,12 +3390,10 @@
           {
             "name": "tipo",
             "in": "query",
+            "description": "Id do tipo de calendário",
             "schema": {
               "type": "string",
-              "enum": [
-                "visita",
-                "compra"
-              ]
+              "pattern": "^[a-fA-F0-9]{24}$"
             }
           }
         ],
@@ -4893,6 +5265,75 @@
         },
         "additionalProperties": false
       },
+      "TipoCalendario": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "vinculo": {
+            "type": "string",
+            "enum": [
+              "prestador",
+              "produto",
+              "nenhum"
+            ]
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "imagens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Arquivo"
+            }
+          },
+          "ativo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CriarTipoCalendario": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "vinculo": {
+            "type": "string",
+            "enum": [
+              "prestador",
+              "produto",
+              "nenhum"
+            ]
+          },
+          "descricao": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "nome"
+        ]
+      },
+      "AtualizarTipoCalendario": {
+        "type": "object",
+        "properties": {
+          "ativo": {
+            "type": "boolean"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "descricao": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "Calendario": {
         "type": "object",
         "properties": {
@@ -4900,11 +5341,7 @@
             "type": "string"
           },
           "tipo": {
-            "type": "string",
-            "enum": [
-              "visita",
-              "compra"
-            ]
+            "$ref": "#/components/schemas/ObjectIdStr"
           },
           "entrada": {
             "type": "string",
@@ -4947,11 +5384,7 @@
         "type": "object",
         "properties": {
           "tipo": {
-            "type": "string",
-            "enum": [
-              "visita",
-              "compra"
-            ]
+            "$ref": "#/components/schemas/ObjectIdStr"
           },
           "entrada": {
             "type": "string",
@@ -5006,13 +5439,6 @@
         "properties": {
           "ativo": {
             "type": "boolean"
-          },
-          "tipo": {
-            "type": "string",
-            "enum": [
-              "visita",
-              "compra"
-            ]
           },
           "entrada": {
             "type": "string",

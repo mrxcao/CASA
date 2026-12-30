@@ -3,7 +3,7 @@ import { idZod } from '../../shared/schemas/identificador.js';
 
 const base = z
   .object({
-    tipo: z.enum(['visita', 'compra']),
+    tipo: idZod,
     entrada: z.coerce.date(),
     saida: z.coerce.date().nullable().optional(),
     // null na atualização remove o vínculo.
@@ -18,7 +18,8 @@ const base = z
   .strict();
 
 export const criarCalendarioSchema = base;
-export const atualizarCalendarioSchema = base.partial();
+// O tipo não muda depois de criado: o vínculo com prestador/produto depende dele.
+export const atualizarCalendarioSchema = base.omit({ tipo: true }).partial();
 
 // Filtro de período sobre a data de entrada: ?de=2026-12-01&ate=2026-12-31
 export const listarCalendarioSchema = z
@@ -27,6 +28,6 @@ export const listarCalendarioSchema = z
     limit: z.coerce.number().int().min(1).max(100).default(20),
     de: z.coerce.date().optional(),
     ate: z.coerce.date().optional(),
-    tipo: z.enum(['visita', 'compra']).optional(),
+    tipo: idZod.optional(),
   })
   .strict();

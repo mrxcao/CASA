@@ -10,6 +10,8 @@ let token;
 let prestadorId;
 let produtoId;
 let lojaId;
+let visitaId;
+let compraId;
 
 beforeAll(async () => {
   await iniciarBancoTeste();
@@ -36,6 +38,16 @@ beforeAll(async () => {
   prestadorId = prestador.body._id;
   produtoId = produto.body._id;
   lojaId = loja.body._id;
+  const visita = await api('post', '/api/v1/tipos-calendario', {
+    nome: 'Visita de prestador',
+    vinculo: 'prestador',
+  });
+  const compra = await api('post', '/api/v1/tipos-calendario', {
+    nome: 'Compra',
+    vinculo: 'produto',
+  });
+  visitaId = visita.body._id;
+  compraId = compra.body._id;
 });
 
 afterAll(pararBanco);
@@ -50,7 +62,7 @@ const api = (metodo, caminho, corpo) => {
 describe('regras de visita e compra', () => {
   it('visita sem prestador devolve 400 apontando o campo', async () => {
     const res = await api('post', '/api/v1/calendario', {
-      tipo: 'visita',
+      tipo: visitaId,
       entrada: '2026-12-10T13:00:00-03:00',
     });
     expect(res.status).toBe(400);
@@ -59,7 +71,7 @@ describe('regras de visita e compra', () => {
 
   it('compra sem produto devolve 400', async () => {
     const res = await api('post', '/api/v1/calendario', {
-      tipo: 'compra',
+      tipo: compraId,
       entrada: '2026-12-10T13:00:00-03:00',
     });
     expect(res.status).toBe(400);
@@ -67,7 +79,7 @@ describe('regras de visita e compra', () => {
 
   it('saída anterior à entrada devolve 400', async () => {
     const res = await api('post', '/api/v1/calendario', {
-      tipo: 'visita',
+      tipo: visitaId,
       prestador: prestadorId,
       entrada: '2026-12-10T13:00:00-03:00',
       saida: '2026-12-10T12:00:00-03:00',
@@ -77,7 +89,7 @@ describe('regras de visita e compra', () => {
 
   it('prestador inexistente devolve 400 REFERENCIA_INVALIDA', async () => {
     const res = await api('post', '/api/v1/calendario', {
-      tipo: 'visita',
+      tipo: visitaId,
       prestador: '000000000000000000000003',
       entrada: '2026-12-10T13:00:00-03:00',
     });
@@ -87,7 +99,7 @@ describe('regras de visita e compra', () => {
 
   it('valor fracionado e status desconhecido devolvem 400', async () => {
     const valor = await api('post', '/api/v1/calendario', {
-      tipo: 'compra',
+      tipo: compraId,
       produto: produtoId,
       entrada: '2026-12-10T13:00:00-03:00',
       valorCentavos: 10.5,
@@ -95,7 +107,7 @@ describe('regras de visita e compra', () => {
     expect(valor.status).toBe(400);
 
     const status = await api('post', '/api/v1/calendario', {
-      tipo: 'compra',
+      tipo: compraId,
       produto: produtoId,
       entrada: '2026-12-10T13:00:00-03:00',
       status: 'talvez',
@@ -107,7 +119,7 @@ describe('regras de visita e compra', () => {
 describe('calendário', () => {
   it('cria visita e compra válidas, com status padrão agendado', async () => {
     const visita = await api('post', '/api/v1/calendario', {
-      tipo: 'visita',
+      tipo: visitaId,
       prestador: prestadorId,
       entrada: '2026-12-10T13:00:00-03:00',
       saida: '2026-12-10T15:00:00-03:00',
@@ -118,7 +130,7 @@ describe('calendário', () => {
     expect(visita.body.status).toBe('agendado');
 
     const compra = await api('post', '/api/v1/calendario', {
-      tipo: 'compra',
+      tipo: compraId,
       produto: produtoId,
       loja: lojaId,
       entrada: '2026-12-20T10:00:00Z',
@@ -135,15 +147,15 @@ describe('calendário', () => {
     );
     expect(periodo.status).toBe(200);
     expect(periodo.body.data.length).toBeGreaterThan(0);
-    expect(periodo.body.data.every((r) => r.tipo === 'visita')).toBe(true);
+    expect(periodo.body.data.every((r) => r.tipo === visitaId)).toBe(true);
 
-    const compras = await api('get', '/api/v1/calendario?tipo=compra');
-    expect(compras.body.data.every((r) => r.tipo === 'compra')).toBe(true);
+    const compras = await api('get', `/api/v1/calendario?tipo=${compraId}`);
+    expect(compras.body.data.every((r) => r.tipo === compraId)).toBe(true);
   });
 
   it('atualiza status e remove fisicamente', async () => {
     const criado = await api('post', '/api/v1/calendario', {
-      tipo: 'visita',
+      tipo: visitaId,
       prestador: prestadorId,
       entrada: '2026-12-11T09:00:00-03:00',
     });

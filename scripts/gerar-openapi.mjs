@@ -143,6 +143,7 @@ function crud(o) {
 }
 
 crud({ tag: 'Tipos de prestador', base: '/api/v1/tipos-prestador', titulo: 'tipo de prestador', schema: 'TipoPrestador', criar: 'CriarTipoPrestador', atualizar: 'AtualizarTipoPrestador' });
+crud({ tag: 'Tipos de calendário', base: '/api/v1/tipos-calendario', titulo: 'tipo de calendário', schema: 'TipoCalendario', criar: 'CriarTipoCalendario', atualizar: 'AtualizarTipoCalendario' });
 crud({
   tag: 'Especialidades', base: '/api/v1/especialidades', titulo: 'especialidade', schema: 'Especialidade',
   criar: 'CriarEspecialidade', atualizar: 'AtualizarEspecialidade',
@@ -182,7 +183,7 @@ crud({
   listaQ: [
     { name: 'de', in: 'query', description: 'Data de entrada a partir de', schema: { type: 'string', format: 'date-time' } },
     { name: 'ate', in: 'query', description: 'Data de entrada até', schema: { type: 'string', format: 'date-time' } },
-    { name: 'tipo', in: 'query', schema: { type: 'string', enum: ['visita', 'compra'] } },
+    { name: 'tipo', in: 'query', description: 'Id do tipo de calendário', schema: { type: 'string', pattern: '^[a-fA-F0-9]{24}$' } },
   ],
 });
 crud({
@@ -262,9 +263,12 @@ const schemas = {
   Produto: { type: 'object', properties: { _id: str, nome: str, categoria: str, marca: str, modelo: str, numeroSerie: str, fabricante: oid, loja: oid, dataCompra: dt, valorCentavos: { type: 'integer', minimum: 0, description: 'Valor em centavos' }, garantiaAte: dt, comodo: str, notaFiscal: ref('Arquivo'), observacoes: str, imagens: imgs, ativo: bool } },
   CriarProduto: fechado({ nome: str, categoria: str, marca: str, modelo: str, numeroSerie: str, fabricante: oid, loja: oid, dataCompra: dt, valorCentavos: { type: ['integer', 'null'], minimum: 0 }, garantiaAte: dt, comodo: str, observacoes: str }, ['nome']),
   AtualizarProduto: fechado({ ativo: bool, nome: str, categoria: str, marca: str, modelo: str, numeroSerie: str, fabricante: oid, loja: oid, dataCompra: dt, valorCentavos: { type: ['integer', 'null'], minimum: 0 }, garantiaAte: dt, comodo: str, observacoes: str }),
-  Calendario: { type: 'object', properties: { _id: str, tipo: { type: 'string', enum: ['visita', 'compra'] }, entrada: dt, saida: dt, prestador: oid, produto: oid, loja: oid, titulo: str, descricao: str, valorCentavos: { type: 'integer', minimum: 0 }, status: { type: 'string', enum: STATUS_ENUM } } },
-  CriarCalendario: fechado({ tipo: { type: 'string', enum: ['visita', 'compra'] }, entrada: dt, saida: { type: ['string', 'null'], format: 'date-time' }, prestador: oid, produto: oid, loja: oid, titulo: str, descricao: str, valorCentavos: { type: ['integer', 'null'], minimum: 0 }, status: { type: 'string', enum: STATUS_ENUM } }, ['tipo', 'entrada']),
-  AtualizarCalendario: fechado({ ativo: bool, tipo: { type: 'string', enum: ['visita', 'compra'] }, entrada: dt, saida: { type: ['string', 'null'], format: 'date-time' }, prestador: oid, produto: oid, loja: oid, titulo: str, descricao: str, valorCentavos: { type: ['integer', 'null'], minimum: 0 }, status: { type: 'string', enum: STATUS_ENUM } }),
+  TipoCalendario: { type: 'object', properties: { _id: str, nome: str, vinculo: { type: 'string', enum: ['prestador', 'produto', 'nenhum'] }, descricao: str, imagens: imgs, ativo: bool } },
+  CriarTipoCalendario: fechado({ nome: str, vinculo: { type: 'string', enum: ['prestador', 'produto', 'nenhum'] }, descricao: str }, ['nome']),
+  AtualizarTipoCalendario: fechado({ ativo: bool, nome: str, descricao: str }),
+  Calendario: { type: 'object', properties: { _id: str, tipo: oid, entrada: dt, saida: dt, prestador: oid, produto: oid, loja: oid, titulo: str, descricao: str, valorCentavos: { type: 'integer', minimum: 0 }, status: { type: 'string', enum: STATUS_ENUM } } },
+  CriarCalendario: fechado({ tipo: oid, entrada: dt, saida: { type: ['string', 'null'], format: 'date-time' }, prestador: oid, produto: oid, loja: oid, titulo: str, descricao: str, valorCentavos: { type: ['integer', 'null'], minimum: 0 }, status: { type: 'string', enum: STATUS_ENUM } }, ['tipo', 'entrada']),
+  AtualizarCalendario: fechado({ ativo: bool, entrada: dt, saida: { type: ['string', 'null'], format: 'date-time' }, prestador: oid, produto: oid, loja: oid, titulo: str, descricao: str, valorCentavos: { type: ['integer', 'null'], minimum: 0 }, status: { type: 'string', enum: STATUS_ENUM } }),
   ItemTexto: fechado({ tipo: { type: 'string', enum: ['texto'] }, texto: { type: 'string', maxLength: 20000 } }, ['tipo', 'texto']),
   ItemLink: fechado({ tipo: { type: 'string', enum: ['link'] }, url: { type: 'string', pattern: '^https://\\S+$' } }, ['tipo', 'url']),
   ItemManual: { type: 'object', description: 'Campo exigido pelo tipo: texto, url (link) ou arquivo (pdf, imagem, video)', properties: { _id: str, tipo: { type: 'string', enum: ['texto', 'pdf', 'imagem', 'video', 'link'] }, texto: str, url: str, arquivo: ref('Arquivo') } },
