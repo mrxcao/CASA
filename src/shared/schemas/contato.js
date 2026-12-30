@@ -24,10 +24,12 @@ export const contatoSchema = new mongoose.Schema(
 const telefoneZod = z
   .object({
     tipo: z.enum(TIPOS_TELEFONE),
+    // Espaços, traços, pontos e parênteses são só formatação: saem antes de validar o E.164.
     numero: z
       .string()
       .trim()
-      .regex(/^\+\d{10,15}$/, 'Telefone deve estar em E.164, ex.: +5519999999999'),
+      .transform((v) => v.replace(/[\s().-]/g, ''))
+      .pipe(z.string().regex(/^\+\d{10,15}$/, 'Telefone deve estar em E.164, ex.: +5519999999999')),
   })
   .strict();
 
