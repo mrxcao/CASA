@@ -10,7 +10,7 @@ export type TelefoneForm = FormGroup<{
 export function criarTelefoneForm(fb: NonNullableFormBuilder, t?: Telefone): TelefoneForm {
   return fb.group({
     tipo: fb.control<TipoTelefone>(t?.tipo ?? 'celular'),
-    numero: fb.control(t?.numero ?? '', Validators.pattern(/^(\+\d{10,15})?$/)),
+    numero: fb.control(t?.numero ?? '', Validators.pattern(/^[+\d\s().-]*$/)),
   });
 }
 
