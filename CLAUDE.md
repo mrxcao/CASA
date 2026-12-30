@@ -81,7 +81,7 @@ modules/produtos/
 ## Convenções
 
 - Código em inglês técnico quando é infraestrutura (`authMiddleware`, `errorHandler`); nomes de domínio em português (`prestador`, `produto`, `garantiaAte`), iguais aos campos do banco.
-- Collections no plural, camelCase: `prestadores`, `tiposPrestador`, `empresas`, `lojas`, `produtos`, `manuais`, `calendario`, `usuarios`, `tokens`. Models no singular (`Prestador`).
+- Collections no plural, camelCase: `prestadores`, `tiposPrestador`, `tiposCalendario`, `empresas`, `lojas`, `produtos`, `manuais`, `calendario`, `usuarios`, `tokens`. Models no singular (`Prestador`).
 - `async/await` sempre; erros sobem para o `errorHandler` (Express 5 já repassa rejeições).
 - Controllers finos; regra no service; nada de query Mongoose no controller.
 - Toda entrada passa por zod (`body`, `params`, `query`). Campos desconhecidos são rejeitados (`.strict()`).
@@ -407,16 +407,30 @@ Validação: o schema Mongoose confere que o campo exigido pelo `tipo` existe. U
 
 ### `calendario`
 
-Um registro por entrada de prestador ou compra. **Sem imagens.**
+Um registro por entrada do calendário (visita, compra ou outro tipo cadastrado). **Sem imagens.**
+
+### `tiposCalendario`
+
+Cadastro dos tipos de lançamento (ex.: Visita de prestador, Compra, Manutenção). O `vinculo` diz qual referência o lançamento exige: `prestador`, `produto` ou `nenhum`. O vínculo não muda depois de criado.
+
+| Campo     | Tipo                                   | Obs.                    |
+| --------- | -------------------------------------- | ----------------------- |
+| nome      | String                                 | obrigatório, único      |
+| vinculo   | `'prestador' \| 'produto' \| 'nenhum'` | default `nenhum`        |
+| descricao | String                                 |                         |
+| imagens   | [arquivo]                              |                         |
+| ativo     | Boolean                                | exclusão lógica         |
+
+Listagem do calendário aceita `?tipo=<id>`. Tipo desativado não aceita lançamento novo.
 
 | Campo         | Tipo                                       | Obs.                              |
 | ------------- | ------------------------------------------ | --------------------------------- |
-| tipo          | `'visita' \| 'compra'`                     | obrigatório                       |
+| tipo          | ObjectId → tiposCalendario                 | obrigatório. Não muda depois      |
 | entrada       | Date                                       | obrigatório (data e hora)         |
 | saida         | Date                                       | opcional, precisa ser ≥ `entrada` |
-| prestador     | ObjectId → prestadores                     | obrigatório se `visita`           |
-| produto       | ObjectId → produtos                        | obrigatório se `compra`           |
-| loja          | ObjectId → lojas                           | opcional em `compra`              |
+| prestador     | ObjectId → prestadores                     | obrigatório se o tipo tem vínculo `prestador` |
+| produto       | ObjectId → produtos                        | obrigatório se o tipo tem vínculo `produto`   |
+| loja          | ObjectId → lojas                           | opcional                          |
 | titulo        | String                                     |                                   |
 | descricao     | String                                     | o que foi feito/comprado          |
 | valorCentavos | Number                                     | custo da visita ou da compra      |
