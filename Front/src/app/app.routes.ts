@@ -20,6 +20,8 @@ import { CalendarioFormComponent } from './features/calendario/form/calendario-f
 import { ManuaisListaComponent } from './features/manuais/lista/manuais-lista.component';
 import { ManualFormComponent } from './features/manuais/form/manual-form.component';
 import { EspecialidadeFormComponent } from './features/especialidades/form/especialidade-form.component';
+import { TiposCalendarioListaComponent } from './features/tipos-calendario/lista/tipos-calendario-lista.component';
+import { TiposCalendarioFormComponent } from './features/tipos-calendario/form/tipos-calendario-form.component';
 import { UsuariosListaComponent } from './features/usuarios/lista/usuarios-lista.component';
 import { UsuarioFormComponent } from './features/usuarios/form/usuario-form.component';
 
@@ -38,6 +40,9 @@ export const routes: Routes = [
       { path: 'tipos-prestador', component: TiposPrestadorListaComponent },
       { path: 'tipos-prestador/novo', component: TipoPrestadorFormComponent },
       { path: 'tipos-prestador/:id', component: TipoPrestadorFormComponent },
+      { path: 'tipos-calendario', component: TiposCalendarioListaComponent },
+      { path: 'tipos-calendario/novo', component: TiposCalendarioFormComponent },
+      { path: 'tipos-calendario/:id', component: TiposCalendarioFormComponent },
       { path: 'especialidades', component: EspecialidadesListaComponent },
       { path: 'especialidades/novo', component: EspecialidadeFormComponent },
       { path: 'especialidades/:id', component: EspecialidadeFormComponent },

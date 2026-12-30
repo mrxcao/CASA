@@ -8,9 +8,10 @@
   <strong class="mes">{{ rotuloMes() }}</strong>
   <button type="button" (click)="mesSeguinte()">Próximo mês →</button>
   <select name="tipo" [(ngModel)]="tipoFiltro" (ngModelChange)="filtrarPorTipo()">
-    <option value="">Visitas e compras</option>
-    <option value="visita">Só visitas</option>
-    <option value="compra">Só compras</option>
+    <option value="">Todos os tipos</option>
+    @for (t of tiposFiltro(); track t._id) {
+      <option [value]="t._id">{{ t.nome }}</option>
+    }
   </select>
 </div>
 
@@ -35,7 +36,7 @@
         <td>
           <a [routerLink]="['/calendario', a._id]">{{ formatar(a.entrada) }}</a>
         </td>
-        <td>{{ a.tipo === 'visita' ? 'Visita' : 'Compra' }}</td>
+        <td>{{ nomeDoTipo(a) }}</td>
         <td>{{ a.titulo ?? '—' }}</td>
         <td>{{ quemOuO(a) }}</td>
         <td>{{ rotuloStatus(a.status) }}</td>

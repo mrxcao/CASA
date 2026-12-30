@@ -5,13 +5,15 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { CalendarioService } from '../calendario.service';
-import { AgendaEntrada, ROTULO_STATUS, StatusAgenda, TipoAgenda } from '../calendario.model';
+import { AgendaEntrada, ROTULO_STATUS, StatusAgenda } from '../calendario.model';
 import { PrestadoresService } from '../../prestadores/prestadores.service';
 import { Prestador } from '../../prestadores/prestadores.model';
 import { ProdutosService } from '../../produtos/produtos.service';
 import { ProdutoDetalhe } from '../../produtos/produtos.model';
 import { LojasService } from '../../lojas/lojas.service';
 import { LojaDetalhe } from '../../lojas/lojas.model';
+import { TiposCalendarioService } from '../../tipos-calendario/tipos-calendario.service';
+import { TipoCalendario } from '../../tipos-calendario/tipos-calendario.model';
 import { texto } from '../../shared/contato-forms';
 import {
   centavosParaReais,
@@ -30,6 +32,7 @@ import {
 export class CalendarioFormComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly servico = inject(CalendarioService);
+  private readonly tiposServico = inject(TiposCalendarioService);
   private readonly prestadoresServico = inject(PrestadoresService);
   private readonly produtosServico = inject(ProdutosService);
   private readonly lojasServico = inject(LojasService);
@@ -40,6 +43,7 @@ export class CalendarioFormComponent {
   readonly editando = this.idEdicao !== null;
   readonly rotulosStatus = Object.entries(ROTULO_STATUS) as [StatusAgenda, string][];
 
+  readonly tipos = signal<TipoCalendario[]>([]);
   readonly prestadores = signal<Prestador[]>([]);
   readonly produtos = signal<ProdutoDetalhe[]>([]);
   readonly lojas = signal<LojaDetalhe[]>([]);
@@ -49,7 +53,7 @@ export class CalendarioFormComponent {
   readonly errosDeCampo = signal<{ campo: string; mensagem: string }[]>([]);
 
   readonly form = this.fb.group({
-    tipo: this.fb.control<TipoAgenda>('visita'),
+    tipo: ['', Validators.required],
     entrada: ['', Validators.required],
     saida: [''],
     prestador: [''],
@@ -62,12 +66,24 @@ export class CalendarioFormComponent {
   });
 
   constructor() {
-    this.carregarApoio();
-    if (this.editando) this.carregarRegistro(this.idEdicao as string);
+    // Os tipos precisam estar carregados antes do registro, para saber o vínculo na edição.
+    this.carregarApoio().then(() => {
+      if (this.editando) this.carregarRegistro(this.idEdicao as string);
+    });
   }
 
-  get ehVisita(): boolean {
-    return this.form.controls.tipo.value === 'visita';
+  // Vínculo do tipo escolhido (ou do tipo já salvo, na edição).
+  get vinculoAtual(): string | undefined {
+    const id = this.form.controls.tipo.value;
+    return this.tipos().find((t) => t._id === id)?.vinculo;
+  }
+
+  get ehPrestador(): boolean {
+    return this.vinculoAtual === 'prestador';
+  }
+
+  get ehProduto(): boolean {
+    return this.vinculoAtual === 'produto';
   }
 
   async salvar(): Promise<void> {
@@ -79,11 +95,10 @@ export class CalendarioFormComponent {
     this.erro.set(null);
     this.errosDeCampo.set([]);
     try {
-      const dados = this.montarCorpo();
       if (this.editando) {
-        await firstValueFrom(this.servico.atualizar(this.idEdicao as string, dados));
+        await firstValueFrom(this.servico.atualizar(this.idEdicao as string, this.montarCorpo()));
       } else {
-        await firstValueFrom(this.servico.criar(dados));
+        await firstValueFrom(this.servico.criar(this.montarCorpo()));
       }
       await this.router.navigateByUrl('/calendario');
     } catch (err) {
@@ -93,26 +108,28 @@ export class CalendarioFormComponent {
     }
   }
 
-  // Só segue a referência do tipo escolhido: visita leva prestador, compra leva produto e loja.
+  // Só segue as referências do vínculo do tipo: prestador, produto e loja, cada um só quando cabe.
   private montarCorpo(): AgendaEntrada {
     const v = this.form.getRawValue();
-    const visita = v.tipo === 'visita';
-    return {
-      tipo: v.tipo,
+    const corpo: AgendaEntrada = {
       entrada: dataHoraLocalParaIso(v.entrada) as string,
       saida: dataHoraLocalParaIso(v.saida) ?? null,
-      prestador: visita ? v.prestador || null : null,
-      produto: visita ? null : v.produto || null,
-      loja: visita ? null : v.loja || null,
+      prestador: this.ehPrestador ? v.prestador || null : null,
+      produto: this.ehProduto ? v.produto || null : null,
+      loja: this.ehProduto ? v.loja || null : null,
       titulo: texto(v.titulo),
       descricao: texto(v.descricao),
       valorCentavos: reaisParaCentavos(v.valor) ?? null,
       status: v.status,
     };
+    if (!this.editando) corpo.tipo = v.tipo;
+    return corpo;
   }
 
   private async carregarApoio(): Promise<void> {
-    const [prestadores, produtos, lojas] = await Promise.all([
+    const [ativos, inativos, prestadores, produtos, lojas] = await Promise.all([
+      listarTodos((page, limit) => this.tiposServico.listar({ page, limit, q: '', ativo: true })),
+      listarTodos((page, limit) => this.tiposServico.listar({ page, limit, q: '', ativo: false })),
       listarTodos((page, limit) =>
         this.prestadoresServico.listar({ page, limit, q: '', ativo: true }),
       ),
@@ -121,6 +138,8 @@ export class CalendarioFormComponent {
       ),
       listarTodos((page, limit) => this.lojasServico.listar({ page, limit, q: '', ativo: true })),
     ]);
+    // Desativados entram na lista para um registro antigo ainda mostrar o tipo dele.
+    this.tipos.set([...ativos.data, ...inativos.data]);
     this.prestadores.set(prestadores.data);
     this.produtos.set(produtos.data);
     this.lojas.set(lojas.data);

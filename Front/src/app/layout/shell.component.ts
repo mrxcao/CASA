@@ -44,6 +44,7 @@ export class ShellComponent {
       rotulo: 'Configurações',
       filhos: [
         { rotulo: '📋 Tipos de prestador', caminho: '/tipos-prestador' },
+        { rotulo: '📆 Tipos de calendário', caminho: '/tipos-calendario' },
         { rotulo: '🎨 Especialidades', caminho: '/especialidades' },
         { rotulo: '👤 Usuários', caminho: '/usuarios', apenasAdmin: true },
       ],

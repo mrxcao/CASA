@@ -1,0 +1,57 @@
+<div class="cabecalho">
+  <h1>📆 {{ editando ? 'Editar tipo de calendário' : 'Novo tipo de calendário' }}</h1>
+  <a routerLink="/tipos-calendario">Voltar para a lista</a>
+</div>
+
+@if (carregando()) {
+  <p class="vazio">Carregando...</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    <section class="bloco">
+      <label class="campo largo">
+        Nome *
+        <input formControlName="nome" placeholder="Ex.: Visita de prestador, Compra, Manutenção" />
+      </label>
+
+      <label class="campo largo">
+        Vincula
+        <select formControlName="vinculo">
+          @for (v of rotulosVinculo; track v[0]) {
+            <option [value]="v[0]">{{ v[1] }}</option>
+          }
+        </select>
+        <span class="ajuda">
+          Prestador: o lançamento pede um prestador. Produto: pede um produto (e loja, opcional).
+          Nenhum: só data e descrição. Não muda depois de criado.
+        </span>
+      </label>
+
+      <label class="campo largo">
+        Descrição
+        <textarea formControlName="descricao" rows="3"></textarea>
+      </label>
+    </section>
+
+    @if (idEdicao; as id) {
+      <section class="bloco">
+        <app-imagens-editor base="/api/v1/tipos-calendario" [id]="id" />
+      </section>
+    } @else {
+      <p class="ajuda">Salve o cadastro para enviar imagens.</p>
+    }
+
+    @if (erro()) {
+      <p class="erro">{{ erro() }}</p>
+    }
+    @for (e of errosDeCampo(); track e.campo) {
+      <p class="erro">{{ e.campo }}: {{ e.mensagem }}</p>
+    }
+
+    <footer class="acoes">
+      <a routerLink="/tipos-calendario">Cancelar</a>
+      <button type="submit" class="primario" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </footer>
+  </form>
+}

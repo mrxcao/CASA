@@ -12,8 +12,12 @@
       <label class="campo">
         Tipo *
         <select formControlName="tipo">
-          <option value="visita">Visita de prestador</option>
-          <option value="compra">Compra</option>
+          <option value="">Selecione...</option>
+          @for (t of tipos(); track t._id) {
+            @if (t.ativo || t._id === form.controls.tipo.value) {
+              <option [value]="t._id">{{ t.nome }}{{ t.ativo ? '' : ' (desativado)' }}</option>
+            }
+          }
         </select>
       </label>
       <label class="campo">
@@ -39,8 +43,8 @@
     </section>
 
     <section class="bloco">
-      <h2>{{ ehVisita ? 'Prestador' : 'Compra' }}</h2>
-      @if (ehVisita) {
+      <h2>{{ ehPrestador ? 'Prestador' : ehProduto ? 'Produto' : 'Vínculo' }}</h2>
+      @if (ehPrestador) {
         <label class="campo largo">
           Prestador *
           <select formControlName="prestador">
@@ -53,7 +57,7 @@
             <a class="link-item" [routerLink]="['/prestadores', id]">Abrir prestador</a>
           }
         </label>
-      } @else {
+      } @else if (ehProduto) {
         <label class="campo">
           Produto *
           <select formControlName="produto">
@@ -78,6 +82,8 @@
             <a class="link-item" [routerLink]="['/lojas', id]">Abrir loja</a>
           }
         </label>
+      } @else {
+        <p class="ajuda">Este tipo não pede prestador nem produto.</p>
       }
       <label class="campo">
         Valor (R$)

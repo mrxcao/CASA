@@ -1,5 +1,6 @@
 // Formato que a API devolve para o calendário (ver openapi.json). Sem imagens.
-export type TipoAgenda = 'visita' | 'compra';
+// `tipo` é o id de um tipo de calendário (ver features/tipos-calendario).
+export type TipoAgenda = string;
 export type StatusAgenda = 'agendado' | 'realizado' | 'cancelado';
 
 export const ROTULO_STATUS: Record<StatusAgenda, string> = {
@@ -22,9 +23,10 @@ export interface Agenda {
   status: StatusAgenda;
 }
 
-// Corpo enviado. Refs vazias vão como null; o service só mantém as do tipo escolhido.
+// Corpo enviado. Refs vazias vão como null; o service só mantém as do vínculo do tipo.
+// Na edição o tipo não vai: a API não aceita trocá-lo.
 export interface AgendaEntrada {
-  tipo: TipoAgenda;
+  tipo?: TipoAgenda;
   entrada: string;
   saida?: string | null;
   prestador?: string | null;

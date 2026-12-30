@@ -4,7 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { CalendarioService } from '../calendario.service';
-import { Agenda, ROTULO_STATUS, TipoAgenda } from '../calendario.model';
+import { Agenda, ROTULO_STATUS } from '../calendario.model';
+import { TiposCalendarioService } from '../../tipos-calendario/tipos-calendario.service';
+import { TipoCalendario } from '../../tipos-calendario/tipos-calendario.model';
 import { PrestadoresService } from '../../prestadores/prestadores.service';
 import { ProdutosService } from '../../produtos/produtos.service';
 import { ProdutoDetalhe } from '../../produtos/produtos.model';
@@ -23,6 +25,7 @@ export class CalendarioListaComponent {
   private readonly servico = inject(CalendarioService);
   private readonly prestadoresServico = inject(PrestadoresService);
   private readonly produtosServico = inject(ProdutosService);
+  private readonly tiposServico = inject(TiposCalendarioService);
 
   readonly itens = signal<Agenda[]>([]);
   readonly total = signal(0);
@@ -39,8 +42,12 @@ export class CalendarioListaComponent {
 
   private readonly nomesPrestadores = signal<Map<string, string>>(new Map());
   private readonly nomesProdutos = signal<Map<string, string>>(new Map());
+  // Todos os tipos, inclusive desativados, para mostrar o nome de lançamentos antigos.
+  readonly tiposMapa = signal<Map<string, TipoCalendario>>(new Map());
+  // Só os ativos aparecem no filtro.
+  readonly tiposFiltro = signal<TipoCalendario[]>([]);
 
-  tipoFiltro: TipoAgenda | '' = '';
+  tipoFiltro = '';
 
   constructor() {
     this.carregarNomes();
@@ -52,8 +59,14 @@ export class CalendarioListaComponent {
 
   // O que a linha mostra: o prestador da visita ou o produto da compra.
   quemOuO(a: Agenda): string {
-    if (a.tipo === 'visita') return this.nomesPrestadores().get(a.prestador ?? '') ?? '—';
-    return this.nomesProdutos().get(a.produto ?? '') ?? '—';
+    const vinculo = this.tiposMapa().get(a.tipo)?.vinculo;
+    if (vinculo === 'prestador') return this.nomesPrestadores().get(a.prestador ?? '') ?? '—';
+    if (vinculo === 'produto') return this.nomesProdutos().get(a.produto ?? '') ?? '—';
+    return '—';
+  }
+
+  nomeDoTipo(a: Agenda): string {
+    return this.tiposMapa().get(a.tipo)?.nome ?? '—';
   }
 
   mesAnterior(): void {
@@ -92,7 +105,9 @@ export class CalendarioListaComponent {
   }
 
   private async carregarNomes(): Promise<void> {
-    const [prestadores, produtos] = await Promise.all([
+    const [ativos, inativos, prestadores, produtos] = await Promise.all([
+      listarTodos((page, limit) => this.tiposServico.listar({ page, limit, q: '', ativo: true })),
+      listarTodos((page, limit) => this.tiposServico.listar({ page, limit, q: '', ativo: false })),
       listarTodos((page, limit) =>
         this.prestadoresServico.listar({ page, limit, q: '', ativo: true }),
       ),
@@ -100,6 +115,8 @@ export class CalendarioListaComponent {
         this.produtosServico.listar({ page, limit, q: '', ativo: true }),
       ),
     ]);
+    this.tiposFiltro.set(ativos.data);
+    this.tiposMapa.set(new Map([...ativos.data, ...inativos.data].map((t) => [t._id, t] as const)));
     this.nomesPrestadores.set(
       new Map(prestadores.data.map((p: Prestador) => [p._id, p.nome] as const)),
     );
