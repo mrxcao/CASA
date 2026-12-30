@@ -14,6 +14,8 @@ import { EmpresaDetalhe } from '../../empresas/empresas.model';
 import { LojasService } from '../../lojas/lojas.service';
 import { LojaDetalhe } from '../../lojas/lojas.model';
 import { texto } from '../../shared/contato-forms';
+import { ManuaisService } from '../../manuais/manuais.service';
+import { ManualDetalhe } from '../../manuais/manuais.model';
 import {
   PADRAO_VALOR_REAIS,
   centavosParaReais,
@@ -38,6 +40,9 @@ export class ProdutoFormComponent {
   private readonly rota = inject(ActivatedRoute);
 
   readonly idEdicao = this.rota.snapshot.paramMap.get('id');
+  // Manuais deste produto, para mostrar a lista no formulário.
+  readonly manuais = signal<ManualDetalhe[]>([]);
+  private readonly manuaisServico = inject(ManuaisService);
   readonly editando = this.idEdicao !== null;
 
   readonly empresas = signal<EmpresaDetalhe[]>([]);
@@ -69,7 +74,10 @@ export class ProdutoFormComponent {
 
   constructor() {
     this.carregarApoio();
-    if (this.editando) this.carregarProduto(this.idEdicao as string);
+    if (this.editando) {
+      this.carregarProduto(this.idEdicao as string);
+      this.carregarManuais(this.idEdicao as string);
+    }
   }
 
   async salvar(): Promise<void> {
@@ -123,6 +131,17 @@ export class ProdutoFormComponent {
     ]);
     this.empresas.set(empresas.data);
     this.lojas.set(lojas.data);
+  }
+
+  private async carregarManuais(produtoId: string): Promise<void> {
+    try {
+      const res = await listarTodos((page, limit) =>
+        this.manuaisServico.listar(page, limit, produtoId),
+      );
+      this.manuais.set(res.data.sort((a, b) => a.titulo.localeCompare(b.titulo)));
+    } catch {
+      this.erro.set('Não foi possível carregar os manuais deste produto.');
+    }
   }
 
   private async carregarProduto(id: string): Promise<void> {

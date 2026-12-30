@@ -119,6 +119,17 @@
           <p class="erro">{{ erroNota() }}</p>
         }
       </section>
+
+      @if (idEdicao) {
+        <section class="bloco">
+          <h2>📖 Manuais deste produto</h2>
+          @for (m of manuais(); track m._id) {
+            <a class="manual" [routerLink]="['/manuais', m._id]">{{ m.titulo }}</a>
+          } @empty {
+            <span class="vazio">Nenhum manual cadastrado para este produto.</span>
+          }
+        </section>
+      }
     }
 
     @if (erro()) {

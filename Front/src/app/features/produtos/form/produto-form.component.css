@@ -137,3 +137,8 @@ textarea {
 .envio input[type='file'] {
   width: auto;
 }
+
+.manual {
+  display: block;
+  padding: 4px 0;
+}

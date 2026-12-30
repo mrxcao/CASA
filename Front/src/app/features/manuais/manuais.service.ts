@@ -10,8 +10,9 @@ export class ManuaisService {
   private readonly http = inject(HttpClient);
   private readonly base = `${API_BASE}/api/v1/manuais`;
 
-  listar(page: number, limit: number): Observable<Paginado<ManualDetalhe>> {
-    const params = new HttpParams().set('page', page).set('limit', limit);
+  listar(page: number, limit: number, produto?: string): Observable<Paginado<ManualDetalhe>> {
+    let params = new HttpParams().set('page', page).set('limit', limit);
+    if (produto) params = params.set('produto', produto);
     return this.http.get<Paginado<ManualDetalhe>>(this.base, { params });
   }
 
